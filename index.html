@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#070d1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>鏡AR 顔マッサージ＆顔ツボ＋いい顔ナビ｜v1.0</title>
+<style>
+  :root {
+    --bg: #070d1a;
+    --panel: rgba(13, 22, 40, 0.94);
+    --card: rgba(255, 255, 255, 0.048);
+    --line: rgba(232, 201, 122, 0.28);
+    --gold: #e8c97a;
+    --gold-bright: #ffe8a3;
+    --mint: #5eead4;
+    --rose: #f9a8d4;
+    --text: #f1f5f9;
+    --sub: #94a3b8;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    overflow: hidden;
+  }
+  .app {
+    display: flex; flex-direction: column;
+    height: 100dvh; max-width: 560px; margin: 0 auto;
+    position: relative; background: radial-gradient(circle at 50% 0%, #101d36 0%, #070d1a 70%);
+    border-left: 1px solid rgba(255,255,255,0.06);
+    border-right: 1px solid rgba(255,255,255,0.06);
+  }
+  header {
+    padding: 8px 12px 6px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(7, 13, 26, 0.92);
+    z-index: 10;
+  }
+  .head-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .brand {
+    font-size: 13.5px; font-weight: 700; color: var(--gold); letter-spacing: 0.02em;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .badge-ver {
+    font-size: 10px; padding: 1px 6px; border-radius: 999px;
+    border: 1px solid var(--line); color: var(--mint); font-weight: 600;
+  }
+  .privacy-bar {
+    font-size: 10.5px; color: var(--sub); margin-top: 3px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    padding: 7px 10px; background: rgba(10, 18, 34, 0.95);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    z-index: 10;
+  }
+  .tab-btn {
+    border: 1px solid rgba(232, 201, 122, 0.25);
+    background: rgba(255,255,255,0.03);
+    color: var(--sub);
+    border-radius: 10px; padding: 7px 4px;
+    font-size: 11.5px; font-weight: 700; cursor: pointer;
+    transition: all 0.2s; line-height: 1.25;
+  }
+  .tab-btn small { display: block; font-size: 9.5px; font-weight: 400; opacity: 0.85; margin-top: 1px; }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(232,201,122,0.22), rgba(94,234,212,0.14));
+    border-color: var(--gold); color: var(--gold-bright);
+    box-shadow: 0 0 14px rgba(232,201,122,0.18);
+  }
+  .stage {
+    position: relative; flex: 1; min-height: 250px;
+    background: #040812; overflow: hidden;
+  }
+  video#cam {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; display: none;
+  }
+  canvas#arCanvas {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    display: block; z-index: 2; touch-action: none;
+  }
+  .hud-top {
+    position: absolute; top: 8px; left: 8px; right: 8px;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 6px;
+    z-index: 5; pointer-events: none;
+  }
+  .hud-pill {
+    pointer-events: auto;
+    background: rgba(7, 13, 26, 0.78); backdrop-filter: blur(6px);
+    border: 1px solid var(--line); border-radius: 999px;
+    padding: 4px 10px; font-size: 11px; color: var(--text);
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .dot-live {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--mint);
+    box-shadow: 0 0 8px var(--mint);
+  }
+  .dot-live.off { background: #64748b; box-shadow: none; }
+  .hud-actions { display: flex; gap: 5px; pointer-events: auto; }
+  .mini-btn {
+    background: rgba(7, 13, 26, 0.82); backdrop-filter: blur(6px);
+    border: 1px solid var(--line); color: var(--text);
+    border-radius: 999px; padding: 5px 10px; font-size: 11px;
+    cursor: pointer; font-weight: 600;
+  }
+  .mini-btn.on { background: rgba(232,201,122,0.25); border-color: var(--gold); color: var(--gold-bright); }
+  /* Sub-toggle bar inside stage for face massage mode */
+  .stage-subbar {
+    position: absolute; bottom: 8px; left: 8px; right: 8px; z-index: 4;
+    display: flex; justify-content: center; gap: 6px; pointer-events: none;
+  }
+  .stage-subbar.hidden { display: none; }
+  .layer-btn {
+    pointer-events: auto;
+    background: rgba(7, 13, 26, 0.82); backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.2); color: var(--sub);
+    border-radius: 999px; padding: 4px 11px; font-size: 11px; cursor: pointer; font-weight: 600;
+  }
+  .layer-btn.on {
+    border-color: var(--mint); color: var(--mint); background: rgba(13, 35, 48, 0.88);
+  }
+  .start-overlay {
+    position: absolute; inset: 0; z-index: 6;
+    background: radial-gradient(circle at 50% 42%, rgba(18,32,60,0.88), rgba(7,13,26,0.96));
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px; text-align: center;
+  }
+  .start-overlay.hidden { display: none; }
+  .mirror-icon {
+    width: 66px; height: 66px; border-radius: 50%;
+    border: 1.5px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; margin-bottom: 10px;
+    background: radial-gradient(circle, rgba(232,201,122,0.18), transparent 70%);
+    box-shadow: 0 0 24px rgba(232,201,122,0.22);
+  }
+  .start-overlay h2 { margin: 0 0 8px; font-size: 16.5px; color: var(--gold-bright); }
+  .start-overlay p { margin: 0 0 15px; font-size: 12.5px; color: var(--sub); line-height: 1.65; max-width: 340px; }
+  .btn-primary {
+    background: linear-gradient(135deg, #e8c97a, #c79c3f);
+    color: #0b1120; border: none; border-radius: 999px;
+    padding: 11px 22px; font-size: 14px; font-weight: 800; cursor: pointer;
+    box-shadow: 0 6px 20px rgba(232,201,122,0.3);
+    margin-bottom: 10px;
+  }
+  .btn-secondary {
+    background: rgba(255,255,255,0.06); color: var(--text);
+    border: 1px solid var(--line); border-radius: 999px;
+    padding: 8px 16px; font-size: 12px; cursor: pointer;
+  }
+  .toast {
+    position: absolute; top: 44px; left: 10px; right: 10px; z-index: 7;
+    background: rgba(10, 18, 34, 0.94); border: 1px solid var(--gold);
+    border-radius: 10px; padding: 8px 12px; font-size: 12px;
+    text-align: center; display: none;
+  }
+  .breath-bar {
+    position: absolute; bottom: 8px; left: 10px; right: 10px; z-index: 6;
+    background: rgba(7, 13, 26, 0.92); backdrop-filter: blur(8px);
+    border: 1px solid var(--mint); border-radius: 12px;
+    padding: 8px 12px; display: none; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .breath-bar.show { display: flex; }
+  .breath-phase { font-size: 13px; font-weight: 700; color: var(--mint); }
+  .breath-sub { font-size: 11px; color: var(--sub); }
+  .panel {
+    height: 41%; min-height: 225px; max-height: 325px;
+    background: var(--panel); border-top: 1px solid var(--line);
+    padding: 9px 12px 12px; overflow-y: auto; z-index: 9;
+  }
+  .panel-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 7px; }
+  .chip-group { display: flex; gap: 5px; flex-wrap: wrap; }
+  .chip {
+    border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.04);
+    color: var(--sub); border-radius: 999px; padding: 4px 9px; font-size: 11px; cursor: pointer;
+  }
+  .chip.on { border-color: var(--mint); color: var(--mint); background: rgba(94,234,212,0.12); font-weight: 700; }
+  .safe-banner {
+    background: rgba(249, 168, 212, 0.08); border: 1px solid rgba(249, 168, 212, 0.28);
+    border-radius: 8px; padding: 5px 9px; font-size: 10.5px; color: #fce7f3;
+    margin-bottom: 7px; line-height: 1.45;
+  }
+  .card {
+    background: var(--card); border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 12px; padding: 9px 11px; margin-bottom: 7px;
+  }
+  .card h3 { margin: 0 0 5px; font-size: 13px; color: var(--gold-bright); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .card p { margin: 0; font-size: 12px; line-height: 1.58; color: var(--text); }
+  .card .sub { font-size: 11px; color: var(--sub); margin-top: 4px; line-height: 1.5; }
+  .metrics {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 4px 0 8px;
+  }
+  .metric {
+    background: rgba(255,255,255,0.035); border: 1px solid rgba(232,201,122,0.2);
+    border-radius: 10px; padding: 6px; text-align: center;
+  }
+  .metric .k { font-size: 10px; color: var(--sub); }
+  .metric .v { font-size: 14px; font-weight: 800; color: var(--gold-bright); margin-top: 2px; }
+  .tsubo-list { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 7px; }
+  .tsubo-pill {
+    flex: 0 0 auto; border: 1px solid rgba(232,201,122,0.28);
+    background: rgba(255,255,255,0.04); color: var(--text);
+    border-radius: 10px; padding: 5px 10px; font-size: 11.5px; cursor: pointer;
+  }
+  .tsubo-pill.active {
+    border-color: var(--gold); background: rgba(232,201,122,0.22); color: var(--gold-bright); font-weight: 700;
+  }
+  .action-btn {
+    border: 1px solid var(--mint); background: rgba(94,234,212,0.14);
+    color: var(--mint); border-radius: 999px; padding: 5px 11px;
+    font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .action-btn.gold {
+    border-color: var(--gold); background: rgba(232,201,122,0.18); color: var(--gold-bright);
+  }
+  .disclaimer {
+    font-size: 10px; color: var(--sub); line-height: 1.45; margin-top: 4px; opacity: 0.85;
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="head-top">
+      <div class="brand">🪞 鏡AR 顔マッサージ＆顔ツボ <span class="badge-ver">v1.0</span></div>
+      <button id="btnFlip" class="mini-btn" style="display:none">🔄 カメラ切替</button>
+    </div>
+    <div class="privacy-bar">
+      <span>🔒 映像はスマホ内のみで処理（外部送信・保存なし）</span>
+      <span id="fpsBadge">待機中</span>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-mode="facetsubo">💆 顔マッサージ<small>ツボ＋流すAR</small></button>
+    <button class="tab-btn" data-mode="kanso">✨ いい顔診断<small>人相バランス</small></button>
+    <button class="tab-btn" data-mode="handtsubo">🖐️ 付録ハンド<small>手のツボAR</small></button>
+  </nav>
+
+  <main class="stage">
+    <video id="cam" playsinline muted autoplay></video>
+    <canvas id="arCanvas"></canvas>
+
+    <div class="hud-top">
+      <div class="hud-pill"><span id="liveDot" class="dot-live off"></span><span id="statusText">準備中</span></div>
+      <div class="hud-actions">
+        <button id="btnFreeze" class="mini-btn">⏸ 画面を止める</button>
+        <button id="btnDemo" class="mini-btn">🎭 デモ</button>
+      </div>
+    </div>
+
+    <div id="stageSubbar" class="stage-subbar">
+      <button class="layer-btn on" data-layer="both">✨ ツボ＋流す矢印</button>
+      <button class="layer-btn" data-layer="pins">📍 顔ツボのみ</button>
+      <button class="layer-btn" data-layer="routes">〰️ 流す矢印のみ</button>
+    </div>
+
+    <div id="startOverlay" class="start-overlay">
+      <div class="mirror-icon">🪞</div>
+      <h2>スマホをかざすだけでできる！<br>鏡AR 顔マッサージ＆顔ツボ</h2>
+      <p>自分の顔に「顔ツボのピン」と「やさしく流す光の矢印」がリアルタイムで重なります。いい顔バランス診断・付録の手のツボAR付き。</p>
+      <button id="btnStartCam" class="btn-primary">📷 カメラを起動して鏡ARを試す</button>
+      <button id="btnStartDemo" class="btn-secondary">カメラなしでデモ体験する</button>
+    </div>
+
+    <div id="breathBar" class="breath-bar">
+      <div>
+        <div id="breathPhase" class="breath-phase">息を吐きながらやさしく（4秒）</div>
+        <div id="breathSub" class="breath-sub">残り 30秒 ／ 摩擦せず指の腹でじんわり</div>
+      </div>
+      <button id="btnStopBreath" class="mini-btn">終了</button>
+    </div>
+
+    <div id="toast" class="toast"></div>
+  </main>
+
+  <section id="panel" class="panel"></section>
+</div>
+
+<script>
+/* =====================================================================
+   鏡AR 顔マッサージ＆顔ツボ＋いい顔ナビ v1.0
+   - 第1タブ: 顔マッサージ（流す光の矢印AR）＋ 7大顔ツボAR
+   - 第2タブ: いい顔バランス診断（三停・表情いきいき度・左右バランス）
+   - 第3タブ: 付録 ハンドツボAR（合谷・労宮・少府・神門）
+   ===================================================================== */
+
+const FACE_TSUBOS = [
+  {
+    id: "indo", name: "印堂（いんどう）", cat: ["relax", "smile"],
+    pts: [{ idx: 9 }],
+    place: "眉と眉のちょうど真ん中",
+    press: "中指の腹を当て、息を吐きながら4秒じんわり押し、4秒ゆるめます。",
+    kanso: "眉間（命宮）がやわらかく開くと、考え込みすぎた印象が和らぎ、穏やかな“いい顔”に近づきます。"
+  },
+  {
+    id: "sanchiku", name: "攅竹（さんちく）", cat: ["eye", "relax"],
+    pts: [{ idx: 55 }, { idx: 285 }],
+    place: "眉頭のすぐ内側のくぼみ（左右）",
+    press: "指の腹でやや上方向へ、痛気持ちいい未満の強さでやさしく押します。",
+    kanso: "眉頭のこわばりがほぐれると、目元がぱっと明るく優しい印象になります。"
+  },
+  {
+    id: "seimei", name: "晴明（せいめい）", cat: ["eye"],
+    pts: [{ idx: 133, dx: -0.012, dy: -0.008 }, { idx: 362, dx: 0.012, dy: -0.008 }],
+    place: "目頭の少し内側・鼻の付け根のくぼみ（左右）",
+    press: "眼球は絶対に押さず、鼻の骨のフチに向かってごく軽くつまみ押しします（コンタクトは外して）。",
+    kanso: "スマホ疲れの定番ポイント。目元がすっきりすると、表情全体のいきいき感が引き立ちます。"
+  },
+  {
+    id: "taiyo", name: "太陽（たいよう）", cat: ["eye", "relax"],
+    pts: [{ idx: 127, dx: 0.015, dy: -0.01 }, { idx: 356, dx: -0.015, dy: -0.01 }],
+    place: "眉尻と目尻の中間から少し外側・こめかみのくぼみ",
+    press: "中指の腹で小さな円を描くように、くるくるとやさしくほぐします。",
+    kanso: "こめかみの緊張が抜けると、余裕のあるやわらかな笑顔を作りやすくなります。"
+  },
+  {
+    id: "shihaku", name: "四白（しはく）", cat: ["eye", "smile"],
+    pts: [{ idx: 118, dy: 0.006 }, { idx: 347, dy: 0.006 }],
+    place: "黒目の真下、頬骨のくぼみのあたり（左右）",
+    press: "人差し指の腹で、真下から軽く支えるようにやさしく押します。",
+    kanso: "目の下の重さが和らぎ、頬まわりがすっきり明るい印象に整います。"
+  },
+  {
+    id: "geiko", name: "迎香（げいこう）", cat: ["smile", "relax"],
+    pts: [{ idx: 129, dx: -0.01, dy: 0.005 }, { idx: 358, dx: 0.01, dy: 0.005 }],
+    place: "小鼻のすぐ横のくぼみ（左右）",
+    press: "人差し指の腹で、鼻の中心へ向かって少し斜め上にやさしく押します。",
+    kanso: "小鼻まわりがほぐれると呼吸が深くなり、口元・頬のラインも自然になめらかになります。"
+  },
+  {
+    id: "chiso", name: "地倉（ちそう）", cat: ["smile"],
+    pts: [{ idx: 61, dx: -0.012 }, { idx: 291, dx: 0.012 }],
+    place: "口角のすぐ外側（左右）",
+    press: "指の腹を軽く当て、口角をほんの少し斜め上へ引き上げる意識でほぐします。",
+    kanso: "口角がやわらかく上がると、人相でも最も喜ばれる“福相（親しみやすい笑顔）”に近づきます。"
+  }
+];
+
+/* 顔マッサージ：流す光の矢印ルート（左右対称のランドマーク列） */
+const MASSAGE_ROUTES = [
+  {
+    id: "brow_flow", name: "おでこ・こめかみ流し", cat: ["eye", "relax"],
+    color: "#5eead4",
+    paths: [
+      [9, 107, 105, 70, 127],   // 左眉上 → 左こめかみ
+      [9, 336, 334, 300, 356]   // 右眉上 → 右こめかみ
+    ],
+    tip: "眉間から眉の上を通ってこめかみへ、羽根でなでる強さでスーッと流します。"
+  },
+  {
+    id: "cheek_flow", name: "頬すっきり流し", cat: ["smile", "eye"],
+    color: "#f9a8d4",
+    paths: [
+      [129, 118, 123, 234],     // 左小鼻横 → 左頬骨下 → 左耳前
+      [358, 347, 352, 454]      // 右小鼻横 → 右頬骨下 → 右耳前
+    ],
+    tip: "小鼻横から頬骨の下を通って耳の前へ。クリームで滑りをよくしてやさしく。"
+  },
+  {
+    id: "jaw_flow", name: "フェイスライン流し", cat: ["smile"],
+    color: "#ffe8a3",
+    paths: [
+      [152, 149, 172, 132],     // あご先 → 左あごライン → 左耳下
+      [152, 378, 397, 361]      // あご先 → 右あごライン → 右耳下
+    ],
+    tip: "あご先から耳の下へやさしく引き上げ、最後は首すじから鎖骨へなで下ろします。"
+  }
+];
+
+const HAND_TSUBOS = [
+  {
+    id: "gokoku", name: "合谷（ごうこく）",
+    getPos: lm => ({ x: lm[2].x * 0.48 + lm[5].x * 0.52, y: lm[2].y * 0.48 + lm[5].y * 0.52 }),
+    place: "親指と人差し指の骨が交わる手前のくぼみ",
+    press: "反対の親指で、人差し指の骨の下へもぐり込ませるようにじんわり押します。",
+    note: "目・首・頭の重さに使われる万能セルフケアポイント。デスクワークの合間にぴったりです。"
+  },
+  {
+    id: "rokyu", name: "労宮（ろうきゅう）",
+    getPos: lm => ({ x: lm[0].x * 0.45 + lm[9].x * 0.55, y: lm[0].y * 0.45 + lm[9].y * 0.55 }),
+    place: "手のひらのほぼ中央（中指を曲げた先）",
+    press: "反対の親指で、呼吸に合わせてゆっくり押して離します。",
+    note: "ほっと一息つきたいとき・緊張をゆるめたいときの定番ポイントです。"
+  },
+  {
+    id: "shofu", name: "少府（しょうふ）",
+    getPos: lm => ({ x: lm[0].x * 0.36 + lm[13].x * 0.34 + lm[17].x * 0.30, y: lm[0].y * 0.36 + lm[13].y * 0.34 + lm[17].y * 0.30 }),
+    place: "手のひら側・薬指と小指のあいだを少し下りたところ",
+    press: "親指の腹で心地よい強さでじんわり押します。",
+    note: "気持ちの切り替えや、午後のリフレッシュにおすすめのポイントです。"
+  },
+  {
+    id: "shinmon", name: "神門（しんもん）",
+    getPos: lm => ({ x: lm[0].x + (lm[17].x - lm[5].x) * 0.28, y: lm[0].y + (lm[17].y - lm[5].y) * 0.12 }),
+    place: "手首のしわの小指側・骨のきわのくぼみ",
+    press: "反対の親指でやさしく押さえながら、深く息を吐きます。",
+    note: "夜のスマホタイムのあとに押すと、気持ちがすっと落ち着きやすくなります。"
+  }
+];
+
+const S = {
+  mode: "facetsubo",    // 第1タブが顔マッサージ＆顔ツボ！
+  layer: "both",        // "both" | "pins" | "routes"
+  facing: "user",
+  running: false,
+  demo: false,
+  frozen: false,
+  filter: "all",        // "all" | "eye" | "relax" | "smile"
+  selectedTsubo: "indo",
+  selectedHand: "gokoku",
+  faceLm: null,
+  handLm: null,
+  lastKanso: null,
+  hitPins: [],
+  breathTimer: null,
+  breathSec: 0,
+  busy: false,
+  frameCount: 0,
+  lastFpsTime: performance.now()
+};
+
+const video = document.getElementById("cam");
+const canvas = document.getElementById("arCanvas");
+const ctx = canvas.getContext("2d");
+const panel = document.getElementById("panel");
+const startOverlay = document.getElementById("startOverlay");
+const stageSubbar = document.getElementById("stageSubbar");
+const statusText = document.getElementById("statusText");
+const liveDot = document.getElementById("liveDot");
+const fpsBadge = document.getElementById("fpsBadge");
+
+let faceMesh = null;
+let hands = null;
+let audioCtx = null;
+
+function playChime(freq = 528, dur = 0.25) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (_) {}
+}
+
+function showToast(msg, ms = 3500) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.style.display = "block";
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => { el.style.display = "none"; }, ms);
+}
+
+function initModels() {
+  if (!faceMesh && typeof FaceMesh !== "undefined") {
+    faceMesh = new FaceMesh({ locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${f}` });
+    faceMesh.setOptions({ maxNumFaces: 1, refineLandmarks: true, minDetectionConfidence: 0.55, minTrackingConfidence: 0.55 });
+    faceMesh.onResults(res => {
+      S.faceLm = (res.multiFaceLandmarks && res.multiFaceLandmarks[0]) ? res.multiFaceLandmarks[0] : null;
+      if (S.faceLm) updateKansoMetrics(S.faceLm);
+    });
+  }
+  if (!hands && typeof Hands !== "undefined") {
+    hands = new Hands({ locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}` });
+    hands.setOptions({ maxNumHands: 1, modelComplexity: 1, minDetectionConfidence: 0.6, minTrackingConfidence: 0.55 });
+    hands.onResults(res => {
+      S.handLm = (res.multiHandLandmarks && res.multiHandLandmarks[0]) ? res.multiHandLandmarks[0] : null;
+    });
+  }
+}
+
+async function startCamera() {
+  try {
+    initModels();
+    if (video.srcObject) video.srcObject.getTracks().forEach(t => t.stop());
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: S.facing, width: { ideal: 720 }, height: { ideal: 960 } },
+      audio: false
+    });
+    video.srcObject = stream;
+    await video.play();
+    S.running = true; S.demo = false; S.frozen = false;
+    startOverlay.classList.add("hidden");
+    document.getElementById("btnFlip").style.display = "inline-block";
+    document.getElementById("btnDemo").classList.remove("on");
+    liveDot.classList.remove("off");
+    statusText.textContent = S.facing === "user" ? "鏡AR 起動中" : "背面AR 起動中";
+    showToast("カメラを起動しました。お顔に光のガイドが重なります ✨");
+    renderPanel();
+  } catch (err) {
+    showToast("カメラを起動できなかったため、デモ表示で起動します。", 4500);
+    startDemoMode();
+  }
+}
+
+function startDemoMode() {
+  S.demo = true; S.running = true; S.frozen = false;
+  startOverlay.classList.add("hidden");
+  document.getElementById("btnDemo").classList.add("on");
+  liveDot.classList.remove("off");
+  statusText.textContent = "デモAR 表示中";
+  renderPanel();
+}
+
+function updateKansoMetrics(lm) {
+  const topY = lm[10].y, browY = lm[9].y, noseY = lm[2].y, chinY = lm[152].y;
+  const total = Math.max(0.001, chinY - topY);
+  const upper = Math.max(0, browY - topY) / total;
+  const middle = Math.max(0, noseY - browY) / total;
+  const lower = Math.max(0, chinY - noseY) / total;
+
+  const mouthMidY = (lm[13].y + lm[14].y) * 0.5;
+  const cornerY = (lm[61].y + lm[291].y) * 0.5;
+  const mouthW = Math.hypot(lm[291].x - lm[61].x, lm[291].y - lm[61].y);
+  const smileRaw = (mouthMidY - cornerY) / Math.max(0.01, mouthW);
+  const smileScore = Math.max(45, Math.min(99, Math.round(68 + smileRaw * 260)));
+
+  const tilt = Math.abs((lm[263].y - lm[33].y) - (lm[291].y - lm[61].y));
+  const symScore = Math.max(65, Math.min(99, Math.round(98 - tilt * 220)));
+
+  let type = "調和バランス型（親しみ福相）";
+  let msg = "上停・中停・下停がバランスよく整っています。自然体で周囲に安心感を与える“いい顔”バランスです。";
+  let recTsubo = "indo", recFilter = "relax";
+  if (upper >= middle && upper >= lower && upper > 0.35) {
+    type = "知性・ひらめき型（上停豊か）";
+    msg = "額（上停）の印象が際立ち、観察力や企画力にすぐれるバランス。考えすぎた日は眉間の「印堂」とおでこ流しでリセットを。";
+    recTsubo = "indo"; recFilter = "relax";
+  } else if (middle >= upper && middle >= lower && middle > 0.36) {
+    type = "行動・推進型（中停充実）";
+    msg = "眉〜鼻（中停）に力があり、実行力と集中力が高いバランス。目元を酷使しやすいので「晴明」「太陽」で目元ケアがおすすめです。";
+    recTsubo = "seimei"; recFilter = "eye";
+  } else if (lower >= upper && lower >= middle && lower > 0.35) {
+    type = "包容・信頼型（下停安定）";
+    msg = "口元〜あご（下停）が安定し、粘り強さと人望に恵まれるバランス。口角横の「地倉」とフェイスライン流しで温かな笑顔がさらに引き立ちます。";
+    recTsubo = "chiso"; recFilter = "smile";
+  }
+
+  S.lastKanso = {
+    upperPct: Math.round(upper * 100), midPct: Math.round(middle * 100), lowPct: Math.round(lower * 100),
+    smileScore, symScore, type, msg, recTsubo, recFilter
+  };
+}
+
+function getDemoFaceLm(t) {
+  const lm = Array.from({ length: 468 }, () => ({ x: 0.5, y: 0.5, z: 0 }));
+  const cx = 0.5 + Math.sin(t * 0.0012) * 0.007;
+  const cy = 0.47 + Math.cos(t * 0.0015) * 0.005;
+  const set = (i, dx, dy) => { lm[i] = { x: cx + dx, y: cy + dy, z: 0 }; };
+  set(10, 0, -0.24);
+  set(9, 0, -0.085);
+  set(107, -0.045, -0.105); set(336, 0.045, -0.105);
+  set(105, -0.095, -0.112); set(334, 0.095, -0.112);
+  set(70, -0.145, -0.095);  set(300, 0.145, -0.095);
+  set(55, -0.048, -0.095);  set(285, 0.048, -0.095);
+  set(133, -0.045, -0.042); set(362, 0.045, -0.042);
+  set(33, -0.115, -0.042);  set(263, 0.115, -0.042);
+  set(127, -0.175, -0.055); set(356, 0.175, -0.055);
+  set(118, -0.082, 0.015);  set(347, 0.082, 0.015);
+  set(123, -0.145, 0.018);  set(352, 0.145, 0.018);
+  set(234, -0.19, 0.005);   set(454, 0.19, 0.005);
+  set(2, 0, 0.068);
+  set(129, -0.055, 0.058);  set(358, 0.055, 0.058);
+  set(13, 0, 0.125); set(14, 0, 0.138);
+  set(61, -0.072, 0.122 - Math.sin(t*0.002)*0.005);
+  set(291, 0.072, 0.122 - Math.sin(t*0.002)*0.005);
+  set(152, 0, 0.255);
+  set(149, -0.078, 0.228);  set(378, 0.078, 0.228);
+  set(172, -0.148, 0.162);  set(397, 0.148, 0.162);
+  set(132, -0.182, 0.082);  set(361, 0.182, 0.082);
+  return lm;
+}
+
+function getDemoHandLm(t) {
+  const cx = 0.5 + Math.sin(t * 0.0014) * 0.009, cy = 0.55;
+  const lm = Array.from({ length: 21 }, () => ({ x: cx, y: cy }));
+  const pts = [
+    [0, 0.22], [-0.10, 0.14], [-0.17, 0.05], [-0.22, -0.03], [-0.26, -0.10],
+    [-0.08, -0.04], [-0.10, -0.16], [-0.11, -0.24], [-0.11, -0.30],
+    [0.00, -0.06], [0.00, -0.19], [0.00, -0.28], [0.00, -0.35],
+    [0.08, -0.04], [0.09, -0.16], [0.10, -0.25], [0.10, -0.31],
+    [0.15, 0.01], [0.18, -0.09], [0.19, -0.16], [0.20, -0.22]
+  ];
+  pts.forEach(([dx, dy], i) => { lm[i] = { x: cx + dx, y: cy + dy }; });
+  return lm;
+}
+
+function projectPoint(nx, ny, W, H, vw, vh, mirror) {
+  const mx = mirror ? (1 - nx) : nx;
+  if (!vw || !vh) return { x: mx * W, y: ny * H };
+  const scale = Math.max(W / vw, H / vh);
+  const dispW = vw * scale, dispH = vh * scale;
+  const offX = (W - dispW) / 2, offY = (H - dispH) / 2;
+  return { x: offX + mx * dispW, y: offY + ny * dispH };
+}
+
+async function tick(now) {
+  requestAnimationFrame(tick);
+  const rect = canvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cw = Math.round(rect.width * dpr), ch = Math.round(rect.height * dpr);
+  if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+  if (!S.running || S.frozen) return;
+
+  if (!S.demo && video.readyState >= 2 && !S.busy) {
+    S.busy = true;
+    try {
+      if (S.mode === "handtsubo" && hands) await hands.send({ image: video });
+      else if (faceMesh) await faceMesh.send({ image: video });
+    } catch (_) {}
+    S.busy = false;
+  }
+
+  S.frameCount++;
+  if (now - S.lastFpsTime > 1000) {
+    fpsBadge.textContent = S.demo ? "デモ稼働中" : `${S.frameCount} fps`;
+    S.frameCount = 0; S.lastFpsTime = now;
+  }
+  drawScene(now, cw, ch, dpr);
+}
+
+function drawScene(now, W, H, dpr) {
+  ctx.save();
+  ctx.clearRect(0, 0, W, H);
+  const mirror = (!S.demo && S.facing === "user");
+  const vw = S.demo ? 0 : video.videoWidth;
+  const vh = S.demo ? 0 : video.videoHeight;
+
+  if (!S.demo && video.readyState >= 2) {
+    const scale = Math.max(W / vw, H / vh);
+    const dw = vw * scale, dh = vh * scale;
+    const ox = (W - dw) / 2, oy = (H - dh) / 2;
+    ctx.save();
+    if (mirror) { ctx.translate(W, 0); ctx.scale(-1, 1); }
+    ctx.drawImage(video, ox, oy, dw, dh);
+    ctx.restore();
+    const vg = ctx.createRadialGradient(W/2, H/2, W*0.25, W/2, H/2, W*0.75);
+    vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(4,8,18,0.42)");
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  } else {
+    const bg = ctx.createRadialGradient(W/2, H*0.44, W*0.08, W/2, H*0.5, W*0.75);
+    bg.addColorStop(0, "#152542"); bg.addColorStop(1, "#060b17");
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    if (S.mode !== "handtsubo") {
+      const lm = getDemoFaceLm(now); S.faceLm = lm; updateKansoMetrics(lm);
+      drawDemoFaceSilhouette(lm, W, H, dpr);
+    } else {
+      const lm = getDemoHandLm(now); S.handLm = lm;
+      drawDemoHandSilhouette(lm, W, H, dpr);
+    }
+  }
+
+  S.hitPins = [];
+  if (S.mode === "facetsubo") {
+    if (S.faceLm) {
+      if (S.layer === "both" || S.layer === "routes") drawMassageRoutes(S.faceLm, W, H, vw, vh, mirror, dpr, now);
+      if (S.layer === "both" || S.layer === "pins") drawFaceTsuboOverlay(S.faceLm, W, H, vw, vh, mirror, dpr, now);
+      if (!S.demo) statusText.textContent = "鏡AR 追従中 💆";
+    } else {
+      drawGuideFrame(W, H, dpr, "お顔を枠の中に映してください");
+      if (!S.demo) statusText.textContent = "お顔を探しています…";
+    }
+  } else if (S.mode === "kanso") {
+    if (S.faceLm) {
+      drawKansoOverlay(S.faceLm, W, H, vw, vh, mirror, dpr, now);
+      if (!S.demo) statusText.textContent = "いい顔バランス 計測中 ✨";
+    } else {
+      drawGuideFrame(W, H, dpr, "お顔を正面に向けて映してください");
+      if (!S.demo) statusText.textContent = "お顔を探しています…";
+    }
+  } else {
+    if (S.handLm) {
+      drawHandTsuboOverlay(S.handLm, W, H, vw, vh, mirror, dpr, now);
+      if (!S.demo) statusText.textContent = "手のツボAR 追従中 🖐️";
+    } else {
+      drawGuideFrame(W, H, dpr, "手のひら・手の甲をかざしてください");
+      if (!S.demo) statusText.textContent = "手を探しています…";
+    }
+  }
+  ctx.restore();
+}
+
+function drawGuideFrame(W, H, dpr, msg) {
+  ctx.save();
+  ctx.strokeStyle = "rgba(232,201,122,0.45)";
+  ctx.lineWidth = 2 * dpr; ctx.setLineDash([8 * dpr, 6 * dpr]);
+  ctx.beginPath(); ctx.ellipse(W/2, H*0.46, W*0.26, H*0.29, 0, 0, Math.PI*2); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = "rgba(255,232,163,0.92)";
+  ctx.font = `600 ${13*dpr}px "BIZ UDPGothic", sans-serif`;
+  ctx.textAlign = "center"; ctx.fillText(msg, W/2, H*0.82);
+  ctx.restore();
+}
+
+function drawDemoFaceSilhouette(lm, W, H, dpr) {
+  const c = projectPoint(lm[9].x, lm[9].y + 0.08, W, H, 0, 0, false);
+  ctx.save();
+  ctx.fillStyle = "rgba(232, 201, 122, 0.075)";
+  ctx.strokeStyle = "rgba(232, 201, 122, 0.32)";
+  ctx.lineWidth = 1.8 * dpr;
+  ctx.beginPath(); ctx.ellipse(c.x, c.y, W*0.20, H*0.255, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  const p = i => projectPoint(lm[i].x, lm[i].y, W, H, 0, 0, false);
+  ctx.strokeStyle = "rgba(255,255,255,0.25)"; ctx.lineWidth = 1.4 * dpr;
+  [[33,133],[362,263]].forEach(([a,b]) => {
+    const pa = p(a), pb = p(b);
+    ctx.beginPath(); ctx.ellipse((pa.x+pb.x)/2, (pa.y+pb.y)/2, Math.abs(pb.x-pa.x)*0.55, 6*dpr, 0, 0, Math.PI*2); ctx.stroke();
+  });
+  const ml = p(61), mr = p(291), mm = p(13);
+  ctx.beginPath(); ctx.moveTo(ml.x, ml.y); ctx.quadraticCurveTo(mm.x, mm.y + 8*dpr, mr.x, mr.y); ctx.stroke();
+  ctx.restore();
+}
+
+function drawDemoHandSilhouette(lm, W, H, dpr) {
+  const chains = [[0,1,2,3,4],[0,5,6,7,8],[0,9,10,11,12],[0,13,14,15,16],[0,17,18,19,20],[5,9,13,17]];
+  ctx.save(); ctx.strokeStyle = "rgba(232,201,122,0.45)"; ctx.lineWidth = 3 * dpr; ctx.lineCap = "round";
+  chains.forEach(ch => {
+    ctx.beginPath();
+    ch.forEach((idx, k) => {
+      const pt = projectPoint(lm[idx].x, lm[idx].y, W, H, 0, 0, false);
+      if (k === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+    });
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+
+/* ===== 流す光の矢印ルートAR描画 ===== */
+function drawMassageRoutes(lm, W, H, vw, vh, mirror, dpr, now) {
+  const P = i => projectPoint(lm[i].x, lm[i].y, W, H, vw, vh, mirror);
+  const phase = (now * 0.00055) % 1; // 0..1 流れるアニメーション
+
+  MASSAGE_ROUTES.forEach(rt => {
+    if (S.filter !== "all" && !rt.cat.includes(S.filter)) return;
+    rt.paths.forEach(idxList => {
+      const pts = idxList.map(P);
+      if (pts.length < 2) return;
+      ctx.save();
+      // 1. やさしい光のガイドライン
+      ctx.strokeStyle = rt.color;
+      ctx.globalAlpha = 0.58;
+      ctx.lineWidth = 2.6 * dpr;
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.setLineDash([7 * dpr, 5 * dpr]);
+      ctx.lineDashOffset = -now * 0.025 * dpr;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 2. 先端の矢印ヘッド
+      const a = pts[pts.length - 2], b = pts[pts.length - 1];
+      const ang = Math.atan2(b.y - a.y, b.x - a.x);
+      const hl = 9 * dpr;
+      ctx.globalAlpha = 0.88;
+      ctx.fillStyle = rt.color;
+      ctx.beginPath();
+      ctx.moveTo(b.x, b.y);
+      ctx.lineTo(b.x - hl * Math.cos(ang - 0.5), b.y - hl * Math.sin(ang - 0.5));
+      ctx.lineTo(b.x - hl * Math.cos(ang + 0.5), b.y - hl * Math.sin(ang + 0.5));
+      ctx.closePath(); ctx.fill();
+
+      // 3. ルート上をスーッと滑る光粒（指を動かすペースの目安）
+      const segs = pts.length - 1;
+      const f = phase * segs;
+      const si = Math.min(segs - 1, Math.floor(f));
+      const st = f - si;
+      const gx = pts[si].x + (pts[si+1].x - pts[si].x) * st;
+      const gy = pts[si].y + (pts[si+1].y - pts[si].y) * st;
+      ctx.globalAlpha = 0.95;
+      ctx.beginPath(); ctx.arc(gx, gy, 4.8 * dpr, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff"; ctx.fill();
+      ctx.beginPath(); ctx.arc(gx, gy, 9.5 * dpr, 0, Math.PI * 2);
+      ctx.fillStyle = rt.color; ctx.globalAlpha = 0.35; ctx.fill();
+      ctx.restore();
+    });
+  });
+}
+
+function drawFaceTsuboOverlay(lm, W, H, vw, vh, mirror, dpr, now) {
+  const pulse = 1 + 0.24 * Math.sin(now * 0.006);
+  FACE_TSUBOS.forEach(t => {
+    if (S.filter !== "all" && !t.cat.includes(S.filter)) return;
+    const isSel = (t.id === S.selectedTsubo);
+    t.pts.forEach((pDef, idx) => {
+      const raw = lm[pDef.idx];
+      if (!raw) return;
+      const pt = projectPoint(raw.x + (pDef.dx || 0), raw.y + (pDef.dy || 0), W, H, vw, vh, mirror);
+      drawPin(pt.x, pt.y, isSel, idx === 0 ? t.name.split("（")[0] : "", dpr, pulse);
+      S.hitPins.push({ id: t.id, x: pt.x, y: pt.y, r: 24 * dpr, kind: "face" });
+    });
+  });
+}
+
+function drawKansoOverlay(lm, W, H, vw, vh, mirror, dpr, now) {
+  const P = i => projectPoint(lm[i].x, lm[i].y, W, H, vw, vh, mirror);
+  const top = P(10), brow = P(9), nose = P(2), chin = P(152);
+  const left = P(234), right = P(454);
+  const faceW = Math.hypot(right.x - left.x, right.y - left.y);
+  const minX = Math.min(left.x, right.x) - faceW * 0.08;
+  const maxX = Math.max(left.x, right.x) + faceW * 0.08;
+
+  ctx.save();
+  ctx.strokeStyle = "rgba(232,201,122,0.65)"; ctx.lineWidth = 1.4 * dpr;
+  ctx.setLineDash([5*dpr, 4*dpr]);
+  ctx.beginPath(); ctx.moveTo(top.x, top.y - 12*dpr); ctx.lineTo(chin.x, chin.y + 12*dpr); ctx.stroke();
+  ctx.setLineDash([]);
+
+  [top, brow, nose, chin].forEach((pt, idx) => {
+    ctx.strokeStyle = idx === 1 || idx === 2 ? "rgba(255,232,163,0.85)" : "rgba(232,201,122,0.5)";
+    ctx.lineWidth = (idx === 1 || idx === 2 ? 1.8 : 1.2) * dpr;
+    ctx.beginPath(); ctx.moveTo(minX, pt.y); ctx.lineTo(maxX, pt.y); ctx.stroke();
+  });
+
+  ctx.font = `700 ${11*dpr}px "BIZ UDPGothic", sans-serif`;
+  ctx.fillStyle = "#ffe8a3"; ctx.textAlign = "left";
+  const lx = Math.min(W - 92*dpr, maxX + 6*dpr);
+  if (S.lastKanso) {
+    ctx.fillText(`上停 ${S.lastKanso.upperPct}%`, lx, (top.y + brow.y)/2);
+    ctx.fillText(`中停 ${S.lastKanso.midPct}%`, lx, (brow.y + nose.y)/2);
+    ctx.fillText(`下停 ${S.lastKanso.lowPct}%`, lx, (nose.y + chin.y)/2);
+  }
+  const pulse = 0.72 + 0.28 * Math.sin(now * 0.005);
+  [brow, P(61), P(291)].forEach((pt, idx) => {
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, (idx === 0 ? 7 : 5) * dpr * pulse, 0, Math.PI * 2);
+    ctx.fillStyle = idx === 0 ? "rgba(255,232,163,0.35)" : "rgba(94,234,212,0.35)"; ctx.fill();
+    ctx.strokeStyle = idx === 0 ? "#ffe8a3" : "#5eead4"; ctx.lineWidth = 1.5 * dpr; ctx.stroke();
+  });
+  ctx.restore();
+}
+
+function drawHandTsuboOverlay(lm, W, H, vw, vh, mirror, dpr, now) {
+  const pulse = 1 + 0.24 * Math.sin(now * 0.006);
+  const chains = [[0,1,2,3,4],[0,5,6,7,8],[0,9,10,11,12],[0,13,14,15,16],[0,17,18,19,20]];
+  ctx.save(); ctx.strokeStyle = "rgba(94,234,212,0.35)"; ctx.lineWidth = 1.5 * dpr;
+  chains.forEach(ch => {
+    ctx.beginPath();
+    ch.forEach((i, k) => {
+      const pt = projectPoint(lm[i].x, lm[i].y, W, H, vw, vh, mirror);
+      if (k === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+    });
+    ctx.stroke();
+  });
+  ctx.restore();
+  HAND_TSUBOS.forEach(t => {
+    const isSel = (t.id === S.selectedHand);
+    const raw = t.getPos(lm);
+    const pt = projectPoint(raw.x, raw.y, W, H, vw, vh, mirror);
+    drawPin(pt.x, pt.y, isSel, t.name.split("（")[0], dpr, pulse);
+    S.hitPins.push({ id: t.id, x: pt.x, y: pt.y, r: 28 * dpr, kind: "hand" });
+  });
+}
+
+function drawPin(x, y, isSel, label, dpr, pulse) {
+  ctx.save();
+  if (isSel) {
+    ctx.beginPath(); ctx.arc(x, y, 16 * dpr * pulse, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(94, 234, 212, 0.24)"; ctx.fill();
+    ctx.strokeStyle = "#5eead4"; ctx.lineWidth = 2 * dpr; ctx.stroke();
+  }
+  ctx.beginPath(); ctx.arc(x, y, (isSel ? 6.5 : 4.8) * dpr, 0, Math.PI * 2);
+  ctx.fillStyle = isSel ? "#ffe8a3" : "rgba(232, 201, 122, 0.92)"; ctx.fill();
+  ctx.strokeStyle = "#070d1a"; ctx.lineWidth = 1.5 * dpr; ctx.stroke();
+
+  if (label) {
+    ctx.font = `700 ${(isSel ? 12 : 10.5)*dpr}px "BIZ UDPGothic", sans-serif`;
+    const tw = ctx.measureText(label).width;
+    const bx = x - tw/2 - 5*dpr, by = y - (isSel ? 28 : 22)*dpr;
+    ctx.fillStyle = isSel ? "rgba(7,13,26,0.9)" : "rgba(7,13,26,0.72)";
+    ctx.fillRect(bx, by, tw + 10*dpr, 17*dpr);
+    ctx.strokeStyle = isSel ? "#5eead4" : "rgba(232,201,122,0.55)";
+    ctx.lineWidth = 1 * dpr; ctx.strokeRect(bx, by, tw + 10*dpr, 17*dpr);
+    ctx.fillStyle = isSel ? "#ffe8a3" : "#f1f5f9";
+    ctx.textAlign = "center"; ctx.fillText(label, x, by + 12.5*dpr);
+  }
+  ctx.restore();
+}
+
+function startBreathTimer() {
+  stopBreathTimer();
+  S.breathSec = 32;
+  document.getElementById("breathBar").classList.add("show");
+  stageSubbar.classList.add("hidden");
+  playChime(528, 0.3);
+  const step = () => {
+    if (S.breathSec <= 0) {
+      playChime(660, 0.45);
+      stopBreathTimer();
+      showToast("お疲れさまでした！お顔がすっと軽くなりましたね ✨");
+      return;
+    }
+    const cycle = (32 - S.breathSec) % 8;
+    const pressing = cycle < 4;
+    const rem = 4 - (cycle % 4);
+    if (cycle === 0) playChime(528, 0.22);
+    if (cycle === 4) playChime(440, 0.22);
+    document.getElementById("breathPhase").textContent = pressing
+      ? `息を吐きながらやさしく押す・流す（あと${rem}秒）`
+      : `息を吸いながらふっとゆるめる（あと${rem}秒）`;
+    document.getElementById("breathSub").textContent = `残り ${S.breathSec}秒 ／ 力を入れず指の腹でじんわり`;
+    S.breathSec--;
+  };
+  step();
+  S.breathTimer = setInterval(step, 1000);
+}
+function stopBreathTimer() {
+  if (S.breathTimer) { clearInterval(S.breathTimer); S.breathTimer = null; }
+  document.getElementById("breathBar").classList.remove("show");
+  if (S.mode === "facetsubo") stageSubbar.classList.remove("hidden");
+}
+
+function renderPanel() {
+  stageSubbar.classList.toggle("hidden", S.mode !== "facetsubo" || !!S.breathTimer);
+  let html = "";
+  if (S.mode === "facetsubo") {
+    const filters = [["all","すべて"],["eye","👀 目の疲れ"],["relax","🌿 眉間リラックス"],["smile","😊 笑顔・輪郭"]];
+    const sel = FACE_TSUBOS.find(t => t.id === S.selectedTsubo) || FACE_TSUBOS[0];
+    html += `<div class="safe-banner">💡 <b>摩擦NGルール：</b>乳液・クリーム後の肌に、指の腹で「痛気持ちいい未満」のやさしさで行いましょう（1日3分目安）。</div>`;
+    html += `<div class="panel-row"><div class="chip-group">` +
+      filters.map(([k,v]) => `<button class="chip ${S.filter===k?'on':''}" onclick="setFilter('${k}')">${v}</button>`).join("") +
+      `</div><button class="action-btn" onclick="startBreathTimer()">🌿 30秒 呼吸ガイド</button></div>`;
+    if (S.layer !== "routes") {
+      html += `<div class="tsubo-list">` +
+        FACE_TSUBOS.filter(t => S.filter==="all" || t.cat.includes(S.filter))
+          .map(t => `<button class="tsubo-pill ${t.id===sel.id?'active':''}" onclick="pickFaceTsubo('${t.id}')">${t.name.split("（")[0]}</button>`).join("") +
+        `</div>`;
+      html += `
+        <div class="card">
+          <h3><span>💆 ${sel.name}</span><span style="font-size:10.5px;color:var(--mint)">画面のピンをタップ可</span></h3>
+          <p><b>場所：</b>${sel.place}<br><b>押し方：</b>${sel.press}</p>
+          <div class="sub">✨ <b>いい顔ひとこと：</b>${sel.kanso}</div>
+        </div>`;
+    } else {
+      const rts = MASSAGE_ROUTES.filter(r => S.filter==="all" || r.cat.includes(S.filter));
+      html += rts.map(r => `<div class="card"><h3><span style="color:${r.color}">〰️ ${r.name}</span></h3><p>${r.tip}</p></div>`).join("");
+    }
+    html += `<div class="disclaimer">※セルフケアの目安です。痛みや肌トラブルがある場合は無理に行わないでください。</div>`;
+  } else if (S.mode === "kanso") {
+    const k = S.lastKanso || { upperPct: 33, midPct: 34, lowPct: 33, smileScore: 82, symScore: 91, type: "計測待機中", msg: "カメラ（またはデモ）を起動すると、お顔の三停バランスと表情の印象を読み取ります。", recTsubo: "indo", recFilter: "relax" };
+    html += `
+      <div class="metrics">
+        <div class="metric"><div class="k">上停 / 中停 / 下停</div><div class="v">${k.upperPct}:${k.midPct}:${k.lowPct}</div></div>
+        <div class="metric"><div class="k">表情いきいき度</div><div class="v">${k.smileScore}点</div></div>
+        <div class="metric"><div class="k">左右バランス</div><div class="v">${k.symScore}点</div></div>
+      </div>
+      <div class="card">
+        <h3><span>✨ ${k.type}</span><button class="action-btn gold" onclick="goRecCare('${k.recTsubo}','${k.recFilter}')">おすすめケアへ →</button></h3>
+        <p>${k.msg}</p>
+        <div class="sub">💡 ヒント：「画面を止める」を押すと静止画のままゆっくり確認できます。</div>
+      </div>
+      <div class="disclaimer">※人相バランスは東洋の伝統的な知恵を楽しむための目安です。</div>
+    `;
+  } else {
+    const sel = HAND_TSUBOS.find(t => t.id === S.selectedHand) || HAND_TSUBOS[0];
+    html += `<div class="panel-row"><span style="font-size:12px;color:var(--gold-bright);font-weight:700">🖐️ 付録：手のひら・手の甲をかざすだけ</span><button class="action-btn" onclick="startBreathTimer()">🌿 30秒 呼吸ガイド</button></div>`;
+    html += `<div class="tsubo-list">` +
+      HAND_TSUBOS.map(t => `<button class="tsubo-pill ${t.id===sel.id?'active':''}" onclick="pickHandTsubo('${t.id}')">${t.name.split("（")[0]}</button>`).join("") +
+      `</div>`;
+    html += `
+      <div class="card">
+        <h3><span>🖐️ ${sel.name}</span></h3>
+        <p><b>場所：</b>${sel.place}<br><b>押し方：</b>${sel.press}</p>
+        <div class="sub">🌿 ${sel.note}</div>
+      </div>
+      <div class="disclaimer">※通勤中やデスクワークの合間にも使える付録モードです。</div>
+    `;
+  }
+  panel.innerHTML = html;
+}
+
+window.setFilter = k => { S.filter = k; renderPanel(); };
+window.pickFaceTsubo = id => { S.selectedTsubo = id; renderPanel(); };
+window.pickHandTsubo = id => { S.selectedHand = id; renderPanel(); };
+window.goRecCare = (id, flt) => {
+  S.mode = "facetsubo"; S.filter = flt || "all"; S.selectedTsubo = id; S.layer = "both";
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === "facetsubo"));
+  document.querySelectorAll(".layer-btn").forEach(b => b.classList.toggle("on", b.dataset.layer === "both"));
+  renderPanel();
+  showToast("今のバランスにおすすめの顔ツボ＆流すルートを光らせました 💆");
+};
+window.startBreathTimer = startBreathTimer;
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    S.mode = btn.dataset.mode;
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+    S.frozen = false;
+    document.getElementById("btnFreeze").classList.remove("on");
+    document.getElementById("btnFreeze").textContent = "⏸ 画面を止める";
+    renderPanel();
+  });
+});
+
+document.querySelectorAll(".layer-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    S.layer = btn.dataset.layer;
+    document.querySelectorAll(".layer-btn").forEach(b => b.classList.toggle("on", b === btn));
+    renderPanel();
+  });
+});
+
+document.getElementById("btnStartCam").addEventListener("click", startCamera);
+document.getElementById("btnStartDemo").addEventListener("click", startDemoMode);
+document.getElementById("btnDemo").addEventListener("click", () => { if (S.demo) startCamera(); else startDemoMode(); });
+document.getElementById("btnFlip").addEventListener("click", () => { S.facing = S.facing === "user" ? "environment" : "user"; startCamera(); });
+document.getElementById("btnFreeze").addEventListener("click", () => {
+  S.frozen = !S.frozen;
+  const b = document.getElementById("btnFreeze");
+  b.classList.toggle("on", S.frozen);
+  b.textContent = S.frozen ? "▶ 再開する" : "⏸ 画面を止める";
+  if (S.frozen) renderPanel();
+});
+document.getElementById("btnStopBreath").addEventListener("click", stopBreathTimer);
+
+canvas.addEventListener("pointerdown", e => {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const x = (e.clientX - rect.left) * dpr, y = (e.clientY - rect.top) * dpr;
+  for (const p of S.hitPins) {
+    if (Math.hypot(p.x - x, p.y - y) <= p.r) {
+      if (p.kind === "face") { S.selectedTsubo = p.id; renderPanel(); }
+      if (p.kind === "hand") { S.selectedHand = p.id; renderPanel(); }
+      break;
+    }
+  }
+});
+
+setInterval(() => {
+  if (S.mode === "kanso" && S.running && !S.frozen && S.lastKanso) renderPanel();
+}, 1200);
+
+renderPanel();
+requestAnimationFrame(tick);
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
