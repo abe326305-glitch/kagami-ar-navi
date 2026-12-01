@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kagami-ar-navi-v1';
+const CACHE_NAME = 'kagami-ar-navi-v2';
 const ASSETS = [
   './',
   './index.html',

@@ -8,17 +8,18 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>鏡AR 顔マッサージ＆顔ツボ＋いい顔ナビ｜v1.0</title>
+<title>鏡AR 顔マッサージ＆顔ツボ＋いい顔ナビ｜v2.0</title>
 <style>
   :root {
     --bg: #070d1a;
-    --panel: rgba(13, 22, 40, 0.94);
+    --panel: rgba(13, 22, 40, 0.95);
     --card: rgba(255, 255, 255, 0.048);
     --line: rgba(232, 201, 122, 0.28);
     --gold: #e8c97a;
     --gold-bright: #ffe8a3;
     --mint: #5eead4;
     --rose: #f9a8d4;
+    --sky: #7dd3fc;
     --text: #f1f5f9;
     --sub: #94a3b8;
   }
@@ -37,29 +38,30 @@
     border-right: 1px solid rgba(255,255,255,0.06);
   }
   header {
-    padding: 8px 12px 6px;
+    padding: 7px 10px 6px;
     border-bottom: 1px solid var(--line);
-    background: rgba(7, 13, 26, 0.92);
+    background: rgba(7, 13, 26, 0.94);
     z-index: 10;
   }
   .head-top {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
   }
   .brand {
-    font-size: 13.5px; font-weight: 700; color: var(--gold); letter-spacing: 0.02em;
-    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 700; color: var(--gold); letter-spacing: 0.02em;
+    display: flex; align-items: center; gap: 5px; white-space: nowrap;
   }
   .badge-ver {
     font-size: 10px; padding: 1px 6px; border-radius: 999px;
-    border: 1px solid var(--line); color: var(--mint); font-weight: 600;
+    border: 1px solid var(--line); color: var(--mint); font-weight: 700;
   }
+  .head-tools { display: flex; align-items: center; gap: 4px; }
   .privacy-bar {
-    font-size: 10.5px; color: var(--sub); margin-top: 3px;
-    display: flex; align-items: center; justify-content: space-between;
+    font-size: 10px; color: var(--sub); margin-top: 3px;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
   }
   .tabs {
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-    padding: 7px 10px; background: rgba(10, 18, 34, 0.95);
+    padding: 6px 10px; background: rgba(10, 18, 34, 0.95);
     border-bottom: 1px solid rgba(255,255,255,0.08);
     z-index: 10;
   }
@@ -67,7 +69,7 @@
     border: 1px solid rgba(232, 201, 122, 0.25);
     background: rgba(255,255,255,0.03);
     color: var(--sub);
-    border-radius: 10px; padding: 7px 4px;
+    border-radius: 10px; padding: 6px 4px;
     font-size: 11.5px; font-weight: 700; cursor: pointer;
     transition: all 0.2s; line-height: 1.25;
   }
@@ -78,7 +80,7 @@
     box-shadow: 0 0 14px rgba(232,201,122,0.18);
   }
   .stage {
-    position: relative; flex: 1; min-height: 250px;
+    position: relative; flex: 1; min-height: 220px;
     background: #040812; overflow: hidden;
   }
   video#cam {
@@ -108,13 +110,13 @@
   .dot-live.off { background: #64748b; box-shadow: none; }
   .hud-actions { display: flex; gap: 5px; pointer-events: auto; }
   .mini-btn {
-    background: rgba(7, 13, 26, 0.82); backdrop-filter: blur(6px);
+    background: rgba(7, 13, 26, 0.84); backdrop-filter: blur(6px);
     border: 1px solid var(--line); color: var(--text);
-    border-radius: 999px; padding: 5px 10px; font-size: 11px;
-    cursor: pointer; font-weight: 600;
+    border-radius: 999px; padding: 4px 9px; font-size: 10.5px;
+    cursor: pointer; font-weight: 600; white-space: nowrap;
   }
   .mini-btn.on { background: rgba(232,201,122,0.25); border-color: var(--gold); color: var(--gold-bright); }
-  /* Sub-toggle bar inside stage for face massage mode */
+  .mini-btn.mint-on { background: rgba(94,234,212,0.18); border-color: var(--mint); color: var(--mint); }
   .stage-subbar {
     position: absolute; bottom: 8px; left: 8px; right: 8px; z-index: 4;
     display: flex; justify-content: center; gap: 6px; pointer-events: none;
@@ -124,108 +126,166 @@
     pointer-events: auto;
     background: rgba(7, 13, 26, 0.82); backdrop-filter: blur(6px);
     border: 1px solid rgba(255,255,255,0.2); color: var(--sub);
-    border-radius: 999px; padding: 4px 11px; font-size: 11px; cursor: pointer; font-weight: 600;
+    border-radius: 999px; padding: 4px 10px; font-size: 10.5px; cursor: pointer; font-weight: 600;
   }
   .layer-btn.on {
     border-color: var(--mint); color: var(--mint); background: rgba(13, 35, 48, 0.88);
   }
   .start-overlay {
     position: absolute; inset: 0; z-index: 6;
-    background: radial-gradient(circle at 50% 42%, rgba(18,32,60,0.88), rgba(7,13,26,0.96));
+    background: radial-gradient(circle at 50% 42%, rgba(18,32,60,0.9), rgba(7,13,26,0.97));
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 20px; text-align: center;
+    padding: 18px; text-align: center;
   }
   .start-overlay.hidden { display: none; }
   .mirror-icon {
-    width: 66px; height: 66px; border-radius: 50%;
+    width: 60px; height: 60px; border-radius: 50%;
     border: 1.5px solid var(--gold);
     display: flex; align-items: center; justify-content: center;
-    font-size: 28px; margin-bottom: 10px;
+    font-size: 26px; margin-bottom: 8px;
     background: radial-gradient(circle, rgba(232,201,122,0.18), transparent 70%);
     box-shadow: 0 0 24px rgba(232,201,122,0.22);
   }
-  .start-overlay h2 { margin: 0 0 8px; font-size: 16.5px; color: var(--gold-bright); }
-  .start-overlay p { margin: 0 0 15px; font-size: 12.5px; color: var(--sub); line-height: 1.65; max-width: 340px; }
+  .start-overlay h2 { margin: 0 0 7px; font-size: 16px; color: var(--gold-bright); line-height: 1.4; }
+  .start-overlay p { margin: 0 0 14px; font-size: 12px; color: var(--sub); line-height: 1.6; max-width: 340px; }
   .btn-primary {
     background: linear-gradient(135deg, #e8c97a, #c79c3f);
     color: #0b1120; border: none; border-radius: 999px;
-    padding: 11px 22px; font-size: 14px; font-weight: 800; cursor: pointer;
+    padding: 10px 22px; font-size: 13.5px; font-weight: 800; cursor: pointer;
     box-shadow: 0 6px 20px rgba(232,201,122,0.3);
-    margin-bottom: 10px;
+    margin-bottom: 9px;
   }
   .btn-secondary {
     background: rgba(255,255,255,0.06); color: var(--text);
     border: 1px solid var(--line); border-radius: 999px;
-    padding: 8px 16px; font-size: 12px; cursor: pointer;
+    padding: 7px 16px; font-size: 12px; cursor: pointer;
   }
   .toast {
-    position: absolute; top: 44px; left: 10px; right: 10px; z-index: 7;
-    background: rgba(10, 18, 34, 0.94); border: 1px solid var(--gold);
-    border-radius: 10px; padding: 8px 12px; font-size: 12px;
-    text-align: center; display: none;
+    position: absolute; top: 44px; left: 10px; right: 10px; z-index: 12;
+    background: rgba(10, 18, 34, 0.96); border: 1px solid var(--gold);
+    border-radius: 10px; padding: 8px 12px; font-size: 11.5px;
+    text-align: center; display: none; box-shadow: 0 6px 18px rgba(0,0,0,0.45);
   }
   .breath-bar {
-    position: absolute; bottom: 8px; left: 10px; right: 10px; z-index: 6;
-    background: rgba(7, 13, 26, 0.92); backdrop-filter: blur(8px);
+    position: absolute; bottom: 8px; left: 8px; right: 8px; z-index: 6;
+    background: rgba(7, 13, 26, 0.94); backdrop-filter: blur(8px);
     border: 1px solid var(--mint); border-radius: 12px;
-    padding: 8px 12px; display: none; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 10px; display: none; flex-direction: column; gap: 6px;
   }
   .breath-bar.show { display: flex; }
-  .breath-phase { font-size: 13px; font-weight: 700; color: var(--mint); }
-  .breath-sub { font-size: 11px; color: var(--sub); }
+  .breath-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .breath-phase { font-size: 12.5px; font-weight: 700; color: var(--mint); }
+  .breath-sub { font-size: 10.5px; color: var(--sub); margin-top: 2px; }
+  .breath-btns { display: flex; gap: 5px; flex-shrink: 0; }
+  .prog-track { width: 100%; height: 4px; background: rgba(255,255,255,0.12); border-radius: 999px; overflow: hidden; }
+  .prog-fill { height: 100%; background: linear-gradient(90deg, var(--mint), var(--gold)); width: 0%; transition: width 0.35s linear; }
+
   .panel {
-    height: 41%; min-height: 225px; max-height: 325px;
+    height: 44%; min-height: 235px; max-height: 365px;
     background: var(--panel); border-top: 1px solid var(--line);
-    padding: 9px 12px 12px; overflow-y: auto; z-index: 9;
+    padding: 8px 11px 12px; overflow-y: auto; z-index: 9;
   }
   .panel-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 7px; }
-  .chip-group { display: flex; gap: 5px; flex-wrap: wrap; }
+  .chip-group { display: flex; gap: 4px; flex-wrap: wrap; }
   .chip {
     border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.04);
-    color: var(--sub); border-radius: 999px; padding: 4px 9px; font-size: 11px; cursor: pointer;
+    color: var(--sub); border-radius: 999px; padding: 3.5px 8.5px; font-size: 10.5px; cursor: pointer;
   }
   .chip.on { border-color: var(--mint); color: var(--mint); background: rgba(94,234,212,0.12); font-weight: 700; }
+  .course-bar {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 7px;
+  }
+  .course-btn {
+    border: 1px solid rgba(232,201,122,0.34);
+    background: linear-gradient(135deg, rgba(232,201,122,0.13), rgba(94,234,212,0.08));
+    color: var(--gold-bright); border-radius: 10px;
+    padding: 6px 4px; font-size: 11px; font-weight: 700; cursor: pointer; line-height: 1.25;
+  }
+  .course-btn small { display: block; font-size: 9.5px; color: var(--sub); font-weight: 400; margin-top: 1px; }
+  .course-btn.active { border-color: var(--mint); box-shadow: 0 0 12px rgba(94,234,212,0.28); color: var(--mint); }
   .safe-banner {
     background: rgba(249, 168, 212, 0.08); border: 1px solid rgba(249, 168, 212, 0.28);
-    border-radius: 8px; padding: 5px 9px; font-size: 10.5px; color: #fce7f3;
-    margin-bottom: 7px; line-height: 1.45;
+    border-radius: 8px; padding: 5px 8px; font-size: 10px; color: #fce7f3;
+    margin-bottom: 6px; line-height: 1.4;
   }
   .card {
     background: var(--card); border: 1px solid rgba(255,255,255,0.09);
-    border-radius: 12px; padding: 9px 11px; margin-bottom: 7px;
+    border-radius: 11px; padding: 8px 10px; margin-bottom: 7px;
   }
-  .card h3 { margin: 0 0 5px; font-size: 13px; color: var(--gold-bright); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-  .card p { margin: 0; font-size: 12px; line-height: 1.58; color: var(--text); }
-  .card .sub { font-size: 11px; color: var(--sub); margin-top: 4px; line-height: 1.5; }
+  .card h3 { margin: 0 0 5px; font-size: 12.5px; color: var(--gold-bright); display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .card p { margin: 0; font-size: 11.5px; line-height: 1.55; color: var(--text); }
+  .card .sub { font-size: 10.5px; color: var(--sub); margin-top: 4px; line-height: 1.45; }
+  .tag-plus {
+    font-size: 9.5px; padding: 1px 5px; border-radius: 999px;
+    background: rgba(125,211,252,0.16); border: 1px solid rgba(125,211,252,0.4); color: var(--sky);
+    margin-left: 4px; vertical-align: middle;
+  }
   .metrics {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 4px 0 8px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 2px 0 7px;
   }
   .metric {
     background: rgba(255,255,255,0.035); border: 1px solid rgba(232,201,122,0.2);
-    border-radius: 10px; padding: 6px; text-align: center;
+    border-radius: 10px; padding: 6px 4px; text-align: center;
   }
-  .metric .k { font-size: 10px; color: var(--sub); }
-  .metric .v { font-size: 14px; font-weight: 800; color: var(--gold-bright); margin-top: 2px; }
-  .tsubo-list { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 7px; }
+  .metric .k { font-size: 9.5px; color: var(--sub); }
+  .metric .v { font-size: 13.5px; font-weight: 800; color: var(--gold-bright); margin-top: 2px; }
+  .delta-pos { color: var(--mint); font-size: 10px; font-weight: 700; display: block; margin-top: 1px; }
+  .delta-neu { color: var(--sub); font-size: 10px; display: block; margin-top: 1px; }
+  .tsubo-list { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 6px; }
   .tsubo-pill {
     flex: 0 0 auto; border: 1px solid rgba(232,201,122,0.28);
     background: rgba(255,255,255,0.04); color: var(--text);
-    border-radius: 10px; padding: 5px 10px; font-size: 11.5px; cursor: pointer;
+    border-radius: 9px; padding: 4.5px 9px; font-size: 11px; cursor: pointer;
   }
   .tsubo-pill.active {
     border-color: var(--gold); background: rgba(232,201,122,0.22); color: var(--gold-bright); font-weight: 700;
   }
+  .tsubo-pill.ext { border-color: rgba(125,211,252,0.34); }
   .action-btn {
     border: 1px solid var(--mint); background: rgba(94,234,212,0.14);
-    color: var(--mint); border-radius: 999px; padding: 5px 11px;
-    font-size: 11px; font-weight: 700; cursor: pointer;
+    color: var(--mint); border-radius: 999px; padding: 5px 10px;
+    font-size: 10.5px; font-weight: 700; cursor: pointer;
   }
   .action-btn.gold {
     border-color: var(--gold); background: rgba(232,201,122,0.18); color: var(--gold-bright);
   }
-  .disclaimer {
-    font-size: 10px; color: var(--sub); line-height: 1.45; margin-top: 4px; opacity: 0.85;
+  .action-btn.rose {
+    border-color: var(--rose); background: rgba(249,168,212,0.14); color: #fbcfe8;
   }
+  .action-grid { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 7px; }
+  .ba-banner {
+    background: linear-gradient(135deg, rgba(94,234,212,0.14), rgba(232,201,122,0.14));
+    border: 1px solid var(--mint); border-radius: 10px;
+    padding: 7px 10px; margin-bottom: 7px; font-size: 11px; line-height: 1.5;
+  }
+  .disclaimer {
+    font-size: 9.5px; color: var(--sub); line-height: 1.4; margin-top: 4px; opacity: 0.85;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 30;
+    background: rgba(4, 8, 18, 0.82); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 460px; max-height: 86dvh; overflow-y: auto;
+    background: #0d1628; border: 1px solid var(--line); border-radius: 16px;
+    padding: 14px; box-shadow: 0 18px 48px rgba(0,0,0,0.65);
+  }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .modal-head h3 { margin: 0; font-size: 14.5px; color: var(--gold-bright); }
+  .cal-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+  .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 8px 0 10px; }
+  .cal-day {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px; padding: 6px 2px; text-align: center; font-size: 10px;
+  }
+  .cal-day.done { border-color: var(--mint); background: rgba(94,234,212,0.14); }
+  .cal-day .d-mark { font-size: 14px; margin: 2px 0; }
+  .cal-day .d-sc { font-size: 9px; color: var(--gold-bright); }
+  .card-preview { width: 100%; border-radius: 10px; border: 1px solid var(--line); display: block; margin-bottom: 10px; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
@@ -234,19 +294,23 @@
 <div class="app">
   <header>
     <div class="head-top">
-      <div class="brand">🪞 鏡AR 顔マッサージ＆顔ツボ <span class="badge-ver">v1.0</span></div>
-      <button id="btnFlip" class="mini-btn" style="display:none">🔄 カメラ切替</button>
+      <div class="brand">🪞 鏡AR 顔マッサージ＆顔ツボ <span class="badge-ver">v2.0</span></div>
+      <div class="head-tools">
+        <button id="btnVoice" class="mini-btn" title="音声ガイドON/OFF">🔇 音声</button>
+        <button id="btnLog" class="mini-btn">📅 記録</button>
+        <button id="btnFlip" class="mini-btn" style="display:none">🔄</button>
+      </div>
     </div>
     <div class="privacy-bar">
-      <span>🔒 映像はスマホ内のみで処理（外部送信・保存なし）</span>
+      <span>🔒 映像・記録はスマホ内のみで完結（外部送信なし）</span>
       <span id="fpsBadge">待機中</span>
     </div>
   </header>
 
   <nav class="tabs">
-    <button class="tab-btn active" data-mode="facetsubo">💆 顔マッサージ<small>ツボ＋流すAR</small></button>
-    <button class="tab-btn" data-mode="kanso">✨ いい顔診断<small>人相バランス</small></button>
-    <button class="tab-btn" data-mode="handtsubo">🖐️ 付録ハンド<small>手のツボAR</small></button>
+    <button class="tab-btn active" data-mode="facetsubo">💆 顔マッサージ<small>12ツボ＋自動3分</small></button>
+    <button class="tab-btn" data-mode="kanso">✨ いい顔診断<small>前後比較・カード</small></button>
+    <button class="tab-btn" data-mode="handtsubo">🖐️ 付録ハンド<small>手のツボ11種</small></button>
   </nav>
 
   <main class="stage">
@@ -256,7 +320,7 @@
     <div class="hud-top">
       <div class="hud-pill"><span id="liveDot" class="dot-live off"></span><span id="statusText">準備中</span></div>
       <div class="hud-actions">
-        <button id="btnFreeze" class="mini-btn">⏸ 画面を止める</button>
+        <button id="btnFreeze" class="mini-btn">⏸ 止める</button>
         <button id="btnDemo" class="mini-btn">🎭 デモ</button>
       </div>
     </div>
@@ -269,18 +333,24 @@
 
     <div id="startOverlay" class="start-overlay">
       <div class="mirror-icon">🪞</div>
-      <h2>スマホをかざすだけでできる！<br>鏡AR 顔マッサージ＆顔ツボ</h2>
-      <p>自分の顔に「顔ツボのピン」と「やさしく流す光の矢印」がリアルタイムで重なります。いい顔バランス診断・付録の手のツボAR付き。</p>
+      <h2>スマホをかざすだけでできる！<br>鏡AR 顔マッサージ＆顔ツボ v2.0</h2>
+      <p>顔ツボ12種・流す光の矢印・朝昼夜の自動3分コース（音声ガイド付き）・いい顔前後比較・手のツボ11種をスマホ内だけで体験できます。</p>
       <button id="btnStartCam" class="btn-primary">📷 カメラを起動して鏡ARを試す</button>
       <button id="btnStartDemo" class="btn-secondary">カメラなしでデモ体験する</button>
     </div>
 
     <div id="breathBar" class="breath-bar">
-      <div>
-        <div id="breathPhase" class="breath-phase">息を吐きながらやさしく（4秒）</div>
-        <div id="breathSub" class="breath-sub">残り 30秒 ／ 摩擦せず指の腹でじんわり</div>
+      <div class="breath-top">
+        <div>
+          <div id="breathPhase" class="breath-phase">息を吐きながらやさしく（4秒）</div>
+          <div id="breathSub" class="breath-sub">残り 30秒 ／ 摩擦せず指の腹でじんわり</div>
+        </div>
+        <div class="breath-btns">
+          <button id="btnSkipStep" class="mini-btn" style="display:none">次へ ⏭</button>
+          <button id="btnStopBreath" class="mini-btn">終了</button>
+        </div>
       </div>
-      <button id="btnStopBreath" class="mini-btn">終了</button>
+      <div class="prog-track"><div id="progFill" class="prog-fill"></div></div>
     </div>
 
     <div id="toast" class="toast"></div>
@@ -289,74 +359,138 @@
   <section id="panel" class="panel"></section>
 </div>
 
+<!-- いい顔カレンダー＆記録モーダル -->
+<div id="logModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>📅 毎晩3分 いい顔カレンダー</h3>
+      <button class="mini-btn" onclick="closeModal('logModal')">✕ 閉じる</button>
+    </div>
+    <div id="logBody"></div>
+  </div>
+</div>
+
+<!-- いい顔診断カード保存モーダル -->
+<div id="cardModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>🎴 いい顔診断カード（顔写真なし）</h3>
+      <button class="mini-btn" onclick="closeModal('cardModal')">✕ 閉じる</button>
+    </div>
+    <img id="cardPreviewImg" class="card-preview" alt="いい顔診断カード">
+    <div class="panel-row" style="justify-content:center; gap:8px;">
+      <a id="btnDownloadCard" class="btn-primary" style="text-decoration:none; margin:0; padding:9px 18px; font-size:12.5px;" download="kagami-ar-iikao-card.png">⬇ 画像を保存する</a>
+      <button class="btn-secondary" onclick="copyAiPrompt()">🤖 AI相談プロンプト</button>
+    </div>
+    <div class="disclaimer" style="text-align:center; margin-top:8px;">※お顔の映像・写真は一切含まれません。SNSシェアや日々の記録にご活用ください。</div>
+  </div>
+</div>
+
 <script>
 /* =====================================================================
-   鏡AR 顔マッサージ＆顔ツボ＋いい顔ナビ v1.0
-   - 第1タブ: 顔マッサージ（流す光の矢印AR）＋ 7大顔ツボAR
-   - 第2タブ: いい顔バランス診断（三停・表情いきいき度・左右バランス）
-   - 第3タブ: 付録 ハンドツボAR（合谷・労宮・少府・神門）
+   鏡AR 顔マッサージ＆顔ツボ＋いい顔ナビ v2.0
+   - 第1タブ: 顔ツボ12種（基本7＋拡張5）＋ 流す光の矢印 ＋ 朝昼夜自動コース（音声ガイド）
+   - 第2タブ: いい顔バランス診断 ＋ ビフォー・アフター比較 ＋ 診断カード保存 ＋ AI相談プロンプト
+   - 第3タブ: 付録 ハンドツボ11種（基本4＋手のひら/手の甲切替）
+   - 共通: 毎晩3分いい顔カレンダー（localStorage端末内完結）
    ===================================================================== */
 
 const FACE_TSUBOS = [
+  // --- 基本7ツボ（書籍本編掲載） ---
   {
-    id: "indo", name: "印堂（いんどう）", cat: ["relax", "smile"],
+    id: "indo", name: "印堂（いんどう）", basic: true, cat: ["relax", "smile"],
     pts: [{ idx: 9 }],
     place: "眉と眉のちょうど真ん中",
     press: "中指の腹を当て、息を吐きながら4秒じんわり押し、4秒ゆるめます。",
     kanso: "眉間（命宮）がやわらかく開くと、考え込みすぎた印象が和らぎ、穏やかな“いい顔”に近づきます。"
   },
   {
-    id: "sanchiku", name: "攅竹（さんちく）", cat: ["eye", "relax"],
+    id: "sanchiku", name: "攅竹（さんちく）", basic: true, cat: ["eye", "relax"],
     pts: [{ idx: 55 }, { idx: 285 }],
     place: "眉頭のすぐ内側のくぼみ（左右）",
     press: "指の腹でやや上方向へ、痛気持ちいい未満の強さでやさしく押します。",
     kanso: "眉頭のこわばりがほぐれると、目元がぱっと明るく優しい印象になります。"
   },
   {
-    id: "seimei", name: "晴明（せいめい）", cat: ["eye"],
+    id: "seimei", name: "晴明（せいめい）", basic: true, cat: ["eye"],
     pts: [{ idx: 133, dx: -0.012, dy: -0.008 }, { idx: 362, dx: 0.012, dy: -0.008 }],
     place: "目頭の少し内側・鼻の付け根のくぼみ（左右）",
     press: "眼球は絶対に押さず、鼻の骨のフチに向かってごく軽くつまみ押しします（コンタクトは外して）。",
     kanso: "スマホ疲れの定番ポイント。目元がすっきりすると、表情全体のいきいき感が引き立ちます。"
   },
   {
-    id: "taiyo", name: "太陽（たいよう）", cat: ["eye", "relax"],
+    id: "taiyo", name: "太陽（たいよう）", basic: true, cat: ["eye", "relax"],
     pts: [{ idx: 127, dx: 0.015, dy: -0.01 }, { idx: 356, dx: -0.015, dy: -0.01 }],
     place: "眉尻と目尻の中間から少し外側・こめかみのくぼみ",
     press: "中指の腹で小さな円を描くように、くるくるとやさしくほぐします。",
     kanso: "こめかみの緊張が抜けると、余裕のあるやわらかな笑顔を作りやすくなります。"
   },
   {
-    id: "shihaku", name: "四白（しはく）", cat: ["eye", "smile"],
+    id: "shihaku", name: "四白（しはく）", basic: true, cat: ["eye", "smile"],
     pts: [{ idx: 118, dy: 0.006 }, { idx: 347, dy: 0.006 }],
     place: "黒目の真下、頬骨のくぼみのあたり（左右）",
     press: "人差し指の腹で、真下から軽く支えるようにやさしく押します。",
     kanso: "目の下の重さが和らぎ、頬まわりがすっきり明るい印象に整います。"
   },
   {
-    id: "geiko", name: "迎香（げいこう）", cat: ["smile", "relax"],
+    id: "geiko", name: "迎香（げいこう）", basic: true, cat: ["smile", "relax"],
     pts: [{ idx: 129, dx: -0.01, dy: 0.005 }, { idx: 358, dx: 0.01, dy: 0.005 }],
     place: "小鼻のすぐ横のくぼみ（左右）",
     press: "人差し指の腹で、鼻の中心へ向かって少し斜め上にやさしく押します。",
     kanso: "小鼻まわりがほぐれると呼吸が深くなり、口元・頬のラインも自然になめらかになります。"
   },
   {
-    id: "chiso", name: "地倉（ちそう）", cat: ["smile"],
+    id: "chiso", name: "地倉（ちそう）", basic: true, cat: ["smile"],
     pts: [{ idx: 61, dx: -0.012 }, { idx: 291, dx: 0.012 }],
     place: "口角のすぐ外側（左右）",
     press: "指の腹を軽く当て、口角をほんの少し斜め上へ引き上げる意識でほぐします。",
-    kanso: "口角がやわらかく上がると、人相でも最も喜ばれる“福相（親しみやすい笑顔）”に近づきます。"
+    kanso: "口角がやわらかく上がると、人相でも喜ばれる“福相（親しみやすい笑顔）”に近づきます。"
+  },
+  // --- アプリ限定 ＋α 5ツボ ---
+  {
+    id: "gyoyo", name: "魚腰（ぎょよう）", basic: false, cat: ["eye", "relax"],
+    pts: [{ idx: 105 }, { idx: 334 }],
+    place: "眉毛のちょうど真ん中（黒目の真上・左右）",
+    press: "中指の腹で眉の骨を軽く下から支えるように、息を吐きながらじんわり押します。",
+    kanso: "まぶたの重さが気になるときの定番ポイント。目元がすっと軽やかな印象に整います。"
+  },
+  {
+    id: "doshiryo", name: "瞳子髎（どうしりょう）", basic: false, cat: ["eye", "smile"],
+    pts: [{ idx: 33, dx: -0.018, dy: 0.002 }, { idx: 263, dx: 0.018, dy: 0.002 }],
+    place: "目尻の少し外側・骨のふちのくぼみ（左右）",
+    press: "皮膚を引っ張らないよう、薬指の腹でそっと置いて4秒やさしく押します。",
+    kanso: "目尻のこわばりがほどけると、笑ったときの目元がふんわり優しい印象になります。"
+  },
+  {
+    id: "kyosha", name: "頬車（きょうしゃ）", basic: false, cat: ["smile", "relax"],
+    pts: [{ idx: 172, dx: 0.012, dy: -0.012 }, { idx: 397, dx: -0.012, dy: -0.012 }],
+    place: "エラの少し内側（奥歯を軽く噛むとぷくっと硬くなる所）",
+    press: "口を少しゆるめ、指の腹で小さな円を描くようにやさしくほぐします。",
+    kanso: "食いしばりやデスクワークの緊張が抜けると、フェイスライン全体が穏やかに整います。"
+  },
+  {
+    id: "shosho", name: "承漿（しょうしょう）", basic: false, cat: ["smile"],
+    pts: [{ idx: 18, dy: 0.018 }],
+    place: "下唇の真ん中のすぐ下のくぼみ",
+    press: "人差し指の腹を軽く当て、息を吐きながらじんわり押してゆるめます。",
+    kanso: "あご先に力が入るクセをリセット。口元がやわらぎ、落ち着いた大人顔に近づきます。"
+  },
+  {
+    id: "jinchu", name: "人中（じんちゅう）", basic: false, cat: ["relax", "smile"],
+    pts: [{ idx: 164 }],
+    place: "鼻の下の溝のちょうど真ん中",
+    press: "指の腹で上向きに軽くプッシュ。朝のシャキッと切り替えにぴったりです。",
+    kanso: "顔の中心ラインに意識が集まり、眠気やぼんやり気分をすっきりリセットできます。"
   }
 ];
 
-/* 顔マッサージ：流す光の矢印ルート（左右対称のランドマーク列） */
 const MASSAGE_ROUTES = [
   {
     id: "brow_flow", name: "おでこ・こめかみ流し", cat: ["eye", "relax"],
     color: "#5eead4",
     paths: [
-      [9, 107, 105, 70, 127],   // 左眉上 → 左こめかみ
-      [9, 336, 334, 300, 356]   // 右眉上 → 右こめかみ
+      [9, 107, 105, 70, 127],
+      [9, 336, 334, 300, 356]
     ],
     tip: "眉間から眉の上を通ってこめかみへ、羽根でなでる強さでスーッと流します。"
   },
@@ -364,8 +498,8 @@ const MASSAGE_ROUTES = [
     id: "cheek_flow", name: "頬すっきり流し", cat: ["smile", "eye"],
     color: "#f9a8d4",
     paths: [
-      [129, 118, 123, 234],     // 左小鼻横 → 左頬骨下 → 左耳前
-      [358, 347, 352, 454]      // 右小鼻横 → 右頬骨下 → 右耳前
+      [129, 118, 123, 234],
+      [358, 347, 352, 454]
     ],
     tip: "小鼻横から頬骨の下を通って耳の前へ。クリームで滑りをよくしてやさしく。"
   },
@@ -373,60 +507,158 @@ const MASSAGE_ROUTES = [
     id: "jaw_flow", name: "フェイスライン流し", cat: ["smile"],
     color: "#ffe8a3",
     paths: [
-      [152, 149, 172, 132],     // あご先 → 左あごライン → 左耳下
-      [152, 378, 397, 361]      // あご先 → 右あごライン → 右耳下
+      [152, 149, 172, 132],
+      [152, 378, 397, 361]
     ],
     tip: "あご先から耳の下へやさしく引き上げ、最後は首すじから鎖骨へなで下ろします。"
   }
 ];
 
+/* 朝・昼・夜の自動ガイドコース（第4章連動） */
+const COURSES = {
+  morning: {
+    id: "morning", title: "🌅 朝3分 シャキッとコース", short: "朝3分",
+    steps: [
+      { kind: "tsubo", id: "jinchu", sec: 16, voice: "朝コースを始めます。まずは鼻の下、人中を軽く押してシャキッと目覚めましょう。" },
+      { kind: "tsubo", id: "sanchiku", sec: 24, voice: "次は眉頭の内側、攅竹です。息を吐きながらやさしく押しましょう。" },
+      { kind: "tsubo", id: "shihaku", sec: 24, voice: "次は黒目の真下、四白です。頬を軽く支えるようにじんわり押します。" },
+      { kind: "tsubo", id: "geiko", sec: 24, voice: "次は小鼻の横、迎香です。深い呼吸を意識してほぐしましょう。" },
+      { kind: "route", id: "brow_flow", sec: 32, voice: "光の矢印に合わせて、おでこからこめかみへやさしく流しましょう。" },
+      { kind: "route", id: "cheek_flow", sec: 32, voice: "次は小鼻の横から耳の前へ、頬をすっきり流します。" },
+      { kind: "route", id: "jaw_flow", sec: 28, voice: "仕上げにあご先から耳の下へ。そのまま鎖骨へなで下ろして完了です。" }
+    ]
+  },
+  noon: {
+    id: "noon", title: "☀️ 昼1分 目元リセット", short: "昼1分",
+    steps: [
+      { kind: "tsubo", id: "indo", sec: 16, voice: "昼の1分リセットです。眉間の真ん中、印堂に指の腹を当てて深く吐きましょう。" },
+      { kind: "tsubo", id: "seimei", sec: 16, voice: "次は目頭横の晴明です。眼球は押さず、鼻の骨のフチへごく軽く。" },
+      { kind: "tsubo", id: "gyoyo", sec: 16, voice: "次は眉の真ん中、魚腰です。まぶたの重さをそっとゆるめましょう。" },
+      { kind: "tsubo", id: "taiyo", sec: 16, voice: "仕上げはこめかみの太陽です。小さくくるくるほぐしてリフレッシュしましょう。" }
+    ]
+  },
+  night: {
+    id: "night", title: "🌙 夜3分 全解放コース", short: "夜3分",
+    steps: [
+      { kind: "tsubo", id: "indo", sec: 24, voice: "夜の全解放コースです。まずは眉間の印堂で、1日の考えごとをふっと手放しましょう。" },
+      { kind: "tsubo", id: "sanchiku", sec: 24, voice: "次は眉頭の攅竹です。目を閉じながらでも大丈夫ですよ。" },
+      { kind: "tsubo", id: "taiyo", sec: 24, voice: "次はこめかみの太陽です。指の腹でやさしく円を描きます。" },
+      { kind: "tsubo", id: "kyosha", sec: 24, voice: "次はエラの内側、頬車です。奥歯の力を抜いて、食いしばりをゆるめましょう。" },
+      { kind: "tsubo", id: "chiso", sec: 24, voice: "次は口角の外側、地倉です。口元をふんわりやわらげます。" },
+      { kind: "route", id: "brow_flow", sec: 20, voice: "ここからは流すケアです。眉間からこめかみへ、光の矢印に合わせてスーッと流しましょう。" },
+      { kind: "route", id: "cheek_flow", sec: 20, voice: "小鼻の横から耳の前へ、クリームの上をすべらせるように流します。" },
+      { kind: "route", id: "jaw_flow", sec: 20, voice: "最後にあご先から耳の下へ引き上げ、首すじから鎖骨へやさしく流して終了です。" }
+    ]
+  }
+};
+
+/* 手のツボ 11種（基本4 ＋ 手のひら拡張3 ＋ 手の甲拡張4） */
 const HAND_TSUBOS = [
+  // --- 基本4ツボ ---
   {
-    id: "gokoku", name: "合谷（ごうこく）",
+    id: "gokoku", name: "合谷（ごうこく）", basic: true, side: "back",
     getPos: lm => ({ x: lm[2].x * 0.48 + lm[5].x * 0.52, y: lm[2].y * 0.48 + lm[5].y * 0.52 }),
-    place: "親指と人差し指の骨が交わる手前のくぼみ",
+    place: "手の甲側・親指と人差し指の骨が交わる手前のくぼみ",
     press: "反対の親指で、人差し指の骨の下へもぐり込ませるようにじんわり押します。",
     note: "目・首・頭の重さに使われる万能セルフケアポイント。デスクワークの合間にぴったりです。"
   },
   {
-    id: "rokyu", name: "労宮（ろうきゅう）",
+    id: "rokyu", name: "労宮（ろうきゅう）", basic: true, side: "palm",
     getPos: lm => ({ x: lm[0].x * 0.45 + lm[9].x * 0.55, y: lm[0].y * 0.45 + lm[9].y * 0.55 }),
     place: "手のひらのほぼ中央（中指を曲げた先）",
     press: "反対の親指で、呼吸に合わせてゆっくり押して離します。",
     note: "ほっと一息つきたいとき・緊張をゆるめたいときの定番ポイントです。"
   },
   {
-    id: "shofu", name: "少府（しょうふ）",
+    id: "shofu", name: "少府（しょうふ）", basic: true, side: "palm",
     getPos: lm => ({ x: lm[0].x * 0.36 + lm[13].x * 0.34 + lm[17].x * 0.30, y: lm[0].y * 0.36 + lm[13].y * 0.34 + lm[17].y * 0.30 }),
     place: "手のひら側・薬指と小指のあいだを少し下りたところ",
     press: "親指の腹で心地よい強さでじんわり押します。",
     note: "気持ちの切り替えや、午後のリフレッシュにおすすめのポイントです。"
   },
   {
-    id: "shinmon", name: "神門（しんもん）",
+    id: "shinmon", name: "神門（しんもん）", basic: true, side: "palm",
     getPos: lm => ({ x: lm[0].x + (lm[17].x - lm[5].x) * 0.28, y: lm[0].y + (lm[17].y - lm[5].y) * 0.12 }),
-    place: "手首のしわの小指側・骨のきわのくぼみ",
+    place: "手のひら側・手首のしわの小指側、骨のきわのくぼみ",
     press: "反対の親指でやさしく押さえながら、深く息を吐きます。",
     note: "夜のスマホタイムのあとに押すと、気持ちがすっと落ち着きやすくなります。"
+  },
+  // --- 手のひら側 ＋α 3ツボ ---
+  {
+    id: "gyosai", name: "魚際（ぎょさい）", basic: false, side: "palm",
+    getPos: lm => ({ x: lm[1].x * 0.55 + lm[2].x * 0.45, y: lm[1].y * 0.55 + lm[2].y * 0.45 }),
+    place: "手のひら側・親指の付け根のふくらみ（母指球）の外寄り",
+    press: "反対の親指で、ふくらみの縁をやさしく包むようにじんわり押します。",
+    note: "浅くなりがちな呼吸を深く整えたいときや、デスクワークの気分転換に人気です。"
+  },
+  {
+    id: "dairyo", name: "大陵（だいりょう）", basic: false, side: "palm",
+    getPos: lm => ({ x: lm[0].x, y: lm[0].y + (lm[9].y - lm[0].y) * 0.04 }),
+    place: "手のひら側・手首のしわのちょうど真ん中",
+    press: "反対の親指の腹を軽く当て、手首をゆるめながらゆっくり息を吐きます。",
+    note: "仕事終わりの緊張をふっとほどきたい夜のセルフケアにおすすめです。"
+  },
+  {
+    id: "chusho_tip", name: "中衝（ちゅうしょう）", basic: false, side: "palm",
+    getPos: lm => ({ x: lm[12].x, y: lm[12].y }),
+    place: "中指の先端・爪の生え際（人差し指側）",
+    press: "反対の親指と人差し指で、中指の先端をキュッとやさしくつまみ押しします。",
+    note: "午後の眠気覚ましや、頭をシャキッと切り替えたいときのワンポイントに便利です。"
+  },
+  // --- 手の甲側 ＋α 4ツボ ---
+  {
+    id: "chusho", name: "中渚（ちゅうしょ）", basic: false, side: "back",
+    getPos: lm => ({ x: (lm[13].x + lm[17].x) * 0.42 + lm[0].x * 0.16, y: (lm[13].y + lm[17].y) * 0.42 + lm[0].y * 0.16 }),
+    place: "手の甲側・薬指と小指の骨が交わる手前のくぼみ",
+    press: "反対の親指の先で、骨と骨のあいだをやさしく押し込みます。",
+    note: "目の疲れや耳まわり・頭をすっきりさせたいときの定番ハンドツボです。"
+  },
+  {
+    id: "kokei", name: "後渓（こうけい）", basic: false, side: "back",
+    getPos: lm => ({ x: lm[17].x + (lm[17].x - lm[13].x) * 0.45, y: lm[17].y + (lm[0].y - lm[17].y) * 0.16 }),
+    place: "小指の付け根の外側（手を軽く握ったときのシワの端）",
+    press: "反対の親指で外側から骨のきわに向かってじんわり押します。",
+    note: "長時間のPC作業で首や肩まわりのこわばりが気になるときにおすすめです。"
+  },
+  {
+    id: "rakuchin", name: "落枕（らくちん）", basic: false, side: "back",
+    getPos: lm => ({ x: (lm[5].x + lm[9].x) * 0.40 + lm[0].x * 0.20, y: (lm[5].y + lm[9].y) * 0.40 + lm[0].y * 0.20 }),
+    place: "手の甲側・人差し指と中指の骨のあいだのくぼみ",
+    press: "指の腹で骨のあいだを気持ちいい未満の強さでほぐします。",
+    note: "スマホを見る時間が長い日の、首すじのリフレッシュポイントとして知られます。"
+  },
+  {
+    id: "yochi", name: "陽池（ようち）", basic: false, side: "back",
+    getPos: lm => ({ x: lm[0].x * 0.88 + lm[13].x * 0.12, y: lm[0].y * 0.88 + lm[13].y * 0.12 }),
+    place: "手の甲側・手首のしわのほぼ真ん中（やや薬指寄り）",
+    press: "手首を少し反らせ、反対の親指でくぼみをじんわり温めるように押します。",
+    note: "手先の冷えやめぐりが気になるときのセルフケアに親しまれています。"
   }
 ];
 
+const LOG_KEY = "kagami_ar_log_v2";
+
 const S = {
-  mode: "facetsubo",    // 第1タブが顔マッサージ＆顔ツボ！
-  layer: "both",        // "both" | "pins" | "routes"
+  mode: "facetsubo",
+  layer: "both",
   facing: "user",
   running: false,
   demo: false,
   frozen: false,
-  filter: "all",        // "all" | "eye" | "relax" | "smile"
+  voiceOn: false,
+  filter: "basic",      // "basic" | "all" | "eye" | "relax" | "smile"
+  handFilter: "basic",  // "basic" | "palm" | "back"
   selectedTsubo: "indo",
   selectedHand: "gokoku",
   faceLm: null,
   handLm: null,
   lastKanso: null,
+  beforeSnap: null,
+  afterCompare: null,
   hitPins: [],
   breathTimer: null,
   breathSec: 0,
+  course: null,         // { id, stepIdx, stepSec, totalSec, elapsedSec }
   busy: false,
   frameCount: 0,
   lastFpsTime: performance.now()
@@ -446,26 +678,80 @@ let faceMesh = null;
 let hands = null;
 let audioCtx = null;
 
+/* ===== ローカル記録（いい顔カレンダー） ===== */
+function getTodayKey() {
+  const d = new Date();
+  const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, "0"), day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+function loadLogs() {
+  try { return JSON.parse(localStorage.getItem(LOG_KEY) || "{}"); } catch (_) { return {}; }
+}
+function saveLogEntry(opts = {}) {
+  const logs = loadLogs();
+  const key = getTodayKey();
+  const cur = logs[key] || { count: 0, courses: [], bestSmile: 0, bestSym: 0, type: "" };
+  if (opts.addCount) cur.count = (cur.count || 0) + 1;
+  if (opts.course && !cur.courses.includes(opts.course)) cur.courses.push(opts.course);
+  if (S.lastKanso) {
+    cur.bestSmile = Math.max(cur.bestSmile || 0, S.lastKanso.smileScore);
+    cur.bestSym = Math.max(cur.bestSym || 0, S.lastKanso.symScore);
+    cur.type = S.lastKanso.type;
+  }
+  logs[key] = cur;
+  try { localStorage.setItem(LOG_KEY, JSON.stringify(logs)); } catch (_) {}
+  updateLogBadge();
+}
+function calcStreak(logs) {
+  let streak = 0;
+  const d = new Date();
+  for (let i = 0; i < 365; i++) {
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    if (logs[key] && logs[key].count > 0) { streak++; d.setDate(d.getDate() - 1); }
+    else if (i === 0) { d.setDate(d.getDate() - 1); } // 今日まだでも昨日まで連続なら確認
+    else break;
+  }
+  return streak;
+}
+function updateLogBadge() {
+  const logs = loadLogs();
+  const st = calcStreak(logs);
+  const btn = document.getElementById("btnLog");
+  btn.textContent = st > 0 ? `🔥 ${st}日` : "📅 記録";
+  btn.classList.toggle("mint-on", st > 0);
+}
+
+/* ===== 音声・チャイム ===== */
 function playChime(freq = 528, dur = 0.25) {
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     const o = audioCtx.createOscillator();
     const g = audioCtx.createGain();
     o.type = "sine"; o.frequency.value = freq;
-    g.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    g.gain.setValueAtTime(0.075, audioCtx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
     o.connect(g); g.connect(audioCtx.destination);
     o.start(); o.stop(audioCtx.currentTime + dur);
   } catch (_) {}
 }
+function speak(text) {
+  if (!S.voiceOn || !("speechSynthesis" in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "ja-JP"; u.rate = 1.0; u.pitch = 1.03;
+    window.speechSynthesis.speak(u);
+  } catch (_) {}
+}
 
-function showToast(msg, ms = 3500) {
+function showToast(msg, ms = 3600) {
   const el = document.getElementById("toast");
   el.textContent = msg; el.style.display = "block";
   clearTimeout(showToast._t);
   showToast._t = setTimeout(() => { el.style.display = "none"; }, ms);
 }
 
+/* ===== MediaPipe 初期化 ===== */
 function initModels() {
   if (!faceMesh && typeof FaceMesh !== "undefined") {
     faceMesh = new FaceMesh({ locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${f}` });
@@ -503,7 +789,7 @@ async function startCamera() {
     showToast("カメラを起動しました。お顔に光のガイドが重なります ✨");
     renderPanel();
   } catch (err) {
-    showToast("カメラを起動できなかったため、デモ表示で起動します。", 4500);
+    showToast("カメラを起動できなかったため、デモ表示で起動します。", 4200);
     startDemoMode();
   }
 }
@@ -546,7 +832,7 @@ function updateKansoMetrics(lm) {
     recTsubo = "seimei"; recFilter = "eye";
   } else if (lower >= upper && lower >= middle && lower > 0.35) {
     type = "包容・信頼型（下停安定）";
-    msg = "口元〜あご（下停）が安定し、粘り強さと人望に恵まれるバランス。口角横の「地倉」とフェイスライン流しで温かな笑顔がさらに引き立ちます。";
+    msg = "口元〜あご（下停）が安定し、粘り強さと人望に恵まれるバランス。口角横の「地倉」と「頬車」で温かな笑顔がさらに引き立ちます。";
     recTsubo = "chiso"; recFilter = "smile";
   }
 
@@ -574,10 +860,12 @@ function getDemoFaceLm(t) {
   set(123, -0.145, 0.018);  set(352, 0.145, 0.018);
   set(234, -0.19, 0.005);   set(454, 0.19, 0.005);
   set(2, 0, 0.068);
+  set(164, 0, 0.096);       // 人中
   set(129, -0.055, 0.058);  set(358, 0.055, 0.058);
   set(13, 0, 0.125); set(14, 0, 0.138);
-  set(61, -0.072, 0.122 - Math.sin(t*0.002)*0.005);
-  set(291, 0.072, 0.122 - Math.sin(t*0.002)*0.005);
+  set(18, 0, 0.162);        // 下唇下（承漿基準）
+  set(61, -0.072, 0.122 - Math.sin(t*0.002)*0.006);
+  set(291, 0.072, 0.122 - Math.sin(t*0.002)*0.006);
   set(152, 0, 0.255);
   set(149, -0.078, 0.228);  set(378, 0.078, 0.228);
   set(172, -0.148, 0.162);  set(397, 0.148, 0.162);
@@ -667,9 +955,15 @@ function drawScene(now, W, H, dpr) {
   S.hitPins = [];
   if (S.mode === "facetsubo") {
     if (S.faceLm) {
-      if (S.layer === "both" || S.layer === "routes") drawMassageRoutes(S.faceLm, W, H, vw, vh, mirror, dpr, now);
-      if (S.layer === "both" || S.layer === "pins") drawFaceTsuboOverlay(S.faceLm, W, H, vw, vh, mirror, dpr, now);
-      if (!S.demo) statusText.textContent = "鏡AR 追従中 💆";
+      if (S.course) {
+        const st = COURSES[S.course.id].steps[S.course.stepIdx];
+        if (st.kind === "route") drawMassageRoutes(S.faceLm, W, H, vw, vh, mirror, dpr, now, st.id);
+        else drawFaceTsuboOverlay(S.faceLm, W, H, vw, vh, mirror, dpr, now, st.id);
+      } else {
+        if (S.layer === "both" || S.layer === "routes") drawMassageRoutes(S.faceLm, W, H, vw, vh, mirror, dpr, now, null);
+        if (S.layer === "both" || S.layer === "pins") drawFaceTsuboOverlay(S.faceLm, W, H, vw, vh, mirror, dpr, now, null);
+      }
+      if (!S.demo) statusText.textContent = S.course ? `${COURSES[S.course.id].short} 進行中 💆` : "鏡AR 追従中 💆";
     } else {
       drawGuideFrame(W, H, dpr, "お顔を枠の中に映してください");
       if (!S.demo) statusText.textContent = "お顔を探しています…";
@@ -738,21 +1032,34 @@ function drawDemoHandSilhouette(lm, W, H, dpr) {
   ctx.restore();
 }
 
-/* ===== 流す光の矢印ルートAR描画 ===== */
-function drawMassageRoutes(lm, W, H, vw, vh, mirror, dpr, now) {
+function getFilteredFaceTsubos() {
+  if (S.filter === "basic") return FACE_TSUBOS.filter(t => t.basic);
+  if (S.filter === "all") return FACE_TSUBOS;
+  return FACE_TSUBOS.filter(t => t.cat.includes(S.filter));
+}
+
+function getFilteredHandTsubos() {
+  if (S.handFilter === "basic") return HAND_TSUBOS.filter(t => t.basic);
+  return HAND_TSUBOS.filter(t => t.side === S.handFilter);
+}
+
+function drawMassageRoutes(lm, W, H, vw, vh, mirror, dpr, now, onlyRouteId) {
   const P = i => projectPoint(lm[i].x, lm[i].y, W, H, vw, vh, mirror);
-  const phase = (now * 0.00055) % 1; // 0..1 流れるアニメーション
+  const phase = (now * 0.00055) % 1;
 
   MASSAGE_ROUTES.forEach(rt => {
-    if (S.filter !== "all" && !rt.cat.includes(S.filter)) return;
+    if (onlyRouteId) {
+      if (rt.id !== onlyRouteId) return;
+    } else if (S.filter !== "all" && S.filter !== "basic" && !rt.cat.includes(S.filter)) {
+      return;
+    }
     rt.paths.forEach(idxList => {
       const pts = idxList.map(P);
       if (pts.length < 2) return;
       ctx.save();
-      // 1. やさしい光のガイドライン
       ctx.strokeStyle = rt.color;
-      ctx.globalAlpha = 0.58;
-      ctx.lineWidth = 2.6 * dpr;
+      ctx.globalAlpha = onlyRouteId ? 0.85 : 0.58;
+      ctx.lineWidth = (onlyRouteId ? 3.5 : 2.6) * dpr;
       ctx.lineCap = "round"; ctx.lineJoin = "round";
       ctx.setLineDash([7 * dpr, 5 * dpr]);
       ctx.lineDashOffset = -now * 0.025 * dpr;
@@ -762,11 +1069,10 @@ function drawMassageRoutes(lm, W, H, vw, vh, mirror, dpr, now) {
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // 2. 先端の矢印ヘッド
       const a = pts[pts.length - 2], b = pts[pts.length - 1];
       const ang = Math.atan2(b.y - a.y, b.x - a.x);
-      const hl = 9 * dpr;
-      ctx.globalAlpha = 0.88;
+      const hl = 9.5 * dpr;
+      ctx.globalAlpha = 0.92;
       ctx.fillStyle = rt.color;
       ctx.beginPath();
       ctx.moveTo(b.x, b.y);
@@ -774,7 +1080,6 @@ function drawMassageRoutes(lm, W, H, vw, vh, mirror, dpr, now) {
       ctx.lineTo(b.x - hl * Math.cos(ang + 0.5), b.y - hl * Math.sin(ang + 0.5));
       ctx.closePath(); ctx.fill();
 
-      // 3. ルート上をスーッと滑る光粒（指を動かすペースの目安）
       const segs = pts.length - 1;
       const f = phase * segs;
       const si = Math.min(segs - 1, Math.floor(f));
@@ -782,25 +1087,25 @@ function drawMassageRoutes(lm, W, H, vw, vh, mirror, dpr, now) {
       const gx = pts[si].x + (pts[si+1].x - pts[si].x) * st;
       const gy = pts[si].y + (pts[si+1].y - pts[si].y) * st;
       ctx.globalAlpha = 0.95;
-      ctx.beginPath(); ctx.arc(gx, gy, 4.8 * dpr, 0, Math.PI * 2);
+      ctx.beginPath(); ctx.arc(gx, gy, 5 * dpr, 0, Math.PI * 2);
       ctx.fillStyle = "#ffffff"; ctx.fill();
-      ctx.beginPath(); ctx.arc(gx, gy, 9.5 * dpr, 0, Math.PI * 2);
-      ctx.fillStyle = rt.color; ctx.globalAlpha = 0.35; ctx.fill();
+      ctx.beginPath(); ctx.arc(gx, gy, 10 * dpr, 0, Math.PI * 2);
+      ctx.fillStyle = rt.color; ctx.globalAlpha = 0.38; ctx.fill();
       ctx.restore();
     });
   });
 }
 
-function drawFaceTsuboOverlay(lm, W, H, vw, vh, mirror, dpr, now) {
+function drawFaceTsuboOverlay(lm, W, H, vw, vh, mirror, dpr, now, onlyTsuboId) {
   const pulse = 1 + 0.24 * Math.sin(now * 0.006);
-  FACE_TSUBOS.forEach(t => {
-    if (S.filter !== "all" && !t.cat.includes(S.filter)) return;
-    const isSel = (t.id === S.selectedTsubo);
+  const list = onlyTsuboId ? FACE_TSUBOS.filter(t => t.id === onlyTsuboId) : getFilteredFaceTsubos();
+  list.forEach(t => {
+    const isSel = onlyTsuboId ? true : (t.id === S.selectedTsubo);
     t.pts.forEach((pDef, idx) => {
       const raw = lm[pDef.idx];
       if (!raw) return;
       const pt = projectPoint(raw.x + (pDef.dx || 0), raw.y + (pDef.dy || 0), W, H, vw, vh, mirror);
-      drawPin(pt.x, pt.y, isSel, idx === 0 ? t.name.split("（")[0] : "", dpr, pulse);
+      drawPin(pt.x, pt.y, isSel, idx === 0 ? t.name.split("（")[0] : "", dpr, pulse, !t.basic);
       S.hitPins.push({ id: t.id, x: pt.x, y: pt.y, r: 24 * dpr, kind: "face" });
     });
   });
@@ -856,16 +1161,17 @@ function drawHandTsuboOverlay(lm, W, H, vw, vh, mirror, dpr, now) {
     ctx.stroke();
   });
   ctx.restore();
-  HAND_TSUBOS.forEach(t => {
+  const list = getFilteredHandTsubos();
+  list.forEach(t => {
     const isSel = (t.id === S.selectedHand);
     const raw = t.getPos(lm);
     const pt = projectPoint(raw.x, raw.y, W, H, vw, vh, mirror);
-    drawPin(pt.x, pt.y, isSel, t.name.split("（")[0], dpr, pulse);
+    drawPin(pt.x, pt.y, isSel, t.name.split("（")[0], dpr, pulse, !t.basic);
     S.hitPins.push({ id: t.id, x: pt.x, y: pt.y, r: 28 * dpr, kind: "hand" });
   });
 }
 
-function drawPin(x, y, isSel, label, dpr, pulse) {
+function drawPin(x, y, isSel, label, dpr, pulse, isExt = false) {
   ctx.save();
   if (isSel) {
     ctx.beginPath(); ctx.arc(x, y, 16 * dpr * pulse, 0, Math.PI * 2);
@@ -873,7 +1179,7 @@ function drawPin(x, y, isSel, label, dpr, pulse) {
     ctx.strokeStyle = "#5eead4"; ctx.lineWidth = 2 * dpr; ctx.stroke();
   }
   ctx.beginPath(); ctx.arc(x, y, (isSel ? 6.5 : 4.8) * dpr, 0, Math.PI * 2);
-  ctx.fillStyle = isSel ? "#ffe8a3" : "rgba(232, 201, 122, 0.92)"; ctx.fill();
+  ctx.fillStyle = isSel ? "#ffe8a3" : (isExt ? "rgba(125, 211, 252, 0.92)" : "rgba(232, 201, 122, 0.92)"); ctx.fill();
   ctx.strokeStyle = "#070d1a"; ctx.lineWidth = 1.5 * dpr; ctx.stroke();
 
   if (label) {
@@ -882,7 +1188,7 @@ function drawPin(x, y, isSel, label, dpr, pulse) {
     const bx = x - tw/2 - 5*dpr, by = y - (isSel ? 28 : 22)*dpr;
     ctx.fillStyle = isSel ? "rgba(7,13,26,0.9)" : "rgba(7,13,26,0.72)";
     ctx.fillRect(bx, by, tw + 10*dpr, 17*dpr);
-    ctx.strokeStyle = isSel ? "#5eead4" : "rgba(232,201,122,0.55)";
+    ctx.strokeStyle = isSel ? "#5eead4" : (isExt ? "rgba(125,211,252,0.55)" : "rgba(232,201,122,0.55)");
     ctx.lineWidth = 1 * dpr; ctx.strokeRect(bx, by, tw + 10*dpr, 17*dpr);
     ctx.fillStyle = isSel ? "#ffe8a3" : "#f1f5f9";
     ctx.textAlign = "center"; ctx.fillText(label, x, by + 12.5*dpr);
@@ -890,20 +1196,26 @@ function drawPin(x, y, isSel, label, dpr, pulse) {
   ctx.restore();
 }
 
+/* ===== 30秒呼吸ガイド & 朝昼夜自動コース ===== */
 function startBreathTimer() {
-  stopBreathTimer();
+  stopGuide();
   S.breathSec = 32;
   document.getElementById("breathBar").classList.add("show");
+  document.getElementById("btnSkipStep").style.display = "none";
   stageSubbar.classList.add("hidden");
   playChime(528, 0.3);
+  speak("30秒の呼吸ガイドを始めます。息を吐きながら4秒やさしく押しましょう。");
   const step = () => {
     if (S.breathSec <= 0) {
       playChime(660, 0.45);
-      stopBreathTimer();
-      showToast("お疲れさまでした！お顔がすっと軽くなりましたね ✨");
+      saveLogEntry({ addCount: true });
+      stopGuide();
+      showToast("お疲れさまでした！今日のケアを記録しました ✨");
+      speak("お疲れさまでした。お顔がすっと軽くなりましたね。");
       return;
     }
-    const cycle = (32 - S.breathSec) % 8;
+    const elapsed = 32 - S.breathSec;
+    const cycle = elapsed % 8;
     const pressing = cycle < 4;
     const rem = 4 - (cycle % 4);
     if (cycle === 0) playChime(528, 0.22);
@@ -912,95 +1224,432 @@ function startBreathTimer() {
       ? `息を吐きながらやさしく押す・流す（あと${rem}秒）`
       : `息を吸いながらふっとゆるめる（あと${rem}秒）`;
     document.getElementById("breathSub").textContent = `残り ${S.breathSec}秒 ／ 力を入れず指の腹でじんわり`;
+    document.getElementById("progFill").style.width = `${Math.round((elapsed / 32) * 100)}%`;
     S.breathSec--;
   };
   step();
   S.breathTimer = setInterval(step, 1000);
 }
-function stopBreathTimer() {
-  if (S.breathTimer) { clearInterval(S.breathTimer); S.breathTimer = null; }
-  document.getElementById("breathBar").classList.remove("show");
-  if (S.mode === "facetsubo") stageSubbar.classList.remove("hidden");
+
+function startCourse(courseId) {
+  const c = COURSES[courseId];
+  if (!c) return;
+  stopGuide();
+  if (!S.running) startDemoMode();
+  S.mode = "facetsubo";
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === "facetsubo"));
+  const totalSec = c.steps.reduce((a, s) => a + s.sec, 0);
+  S.course = { id: courseId, stepIdx: 0, stepSec: c.steps[0].sec, totalSec, elapsedSec: 0 };
+  document.getElementById("breathBar").classList.add("show");
+  document.getElementById("btnSkipStep").style.display = "inline-block";
+  stageSubbar.classList.add("hidden");
+
+  const announceStep = () => {
+    const st = c.steps[S.course.stepIdx];
+    if (st.kind === "tsubo") S.selectedTsubo = st.id;
+    playChime(587, 0.28);
+    speak(st.voice);
+    renderPanel();
+  };
+  announceStep();
+
+  const tickCourse = () => {
+    if (!S.course) return;
+    const st = c.steps[S.course.stepIdx];
+    if (S.course.stepSec <= 0) {
+      S.course.stepIdx++;
+      if (S.course.stepIdx >= c.steps.length) {
+        playChime(660, 0.5);
+        saveLogEntry({ addCount: true, course: courseId });
+        const finishedTitle = c.title;
+        stopGuide();
+        showToast(`${finishedTitle} 完了！📅 今日のスタンプを記録しました ✨`, 5000);
+        speak("コース完了です。お疲れさまでした。いい顔診断で変化をチェックしてみてくださいね。");
+        renderPanel();
+        return;
+      }
+      S.course.stepSec = c.steps[S.course.stepIdx].sec;
+      announceStep();
+    }
+    const curStep = c.steps[S.course.stepIdx];
+    const doneInStep = curStep.sec - S.course.stepSec;
+    const cycle = doneInStep % 8;
+    const pressing = cycle < 4;
+    const rem4 = 4 - (cycle % 4);
+    if (doneInStep > 0 && cycle === 0) playChime(528, 0.18);
+    if (cycle === 4) playChime(440, 0.18);
+
+    const itemName = curStep.kind === "tsubo"
+      ? (FACE_TSUBOS.find(t => t.id === curStep.id)?.name.split("（")[0] || "")
+      : (MASSAGE_ROUTES.find(r => r.id === curStep.id)?.name || "");
+    document.getElementById("breathPhase").textContent =
+      `[${S.course.stepIdx + 1}/${c.steps.length}] ${itemName}｜${pressing ? "吐きながら" : "吸いながら"}（${rem4}秒）`;
+    document.getElementById("breathSub").textContent =
+      `${c.title} ／ このステップ残り ${S.course.stepSec}秒`;
+    document.getElementById("progFill").style.width =
+      `${Math.min(100, Math.round((S.course.elapsedSec / S.course.totalSec) * 100))}%`;
+
+    S.course.stepSec--;
+    S.course.elapsedSec++;
+  };
+  tickCourse();
+  S.breathTimer = setInterval(tickCourse, 1000);
 }
 
+function skipCourseStep() {
+  if (!S.course) return;
+  S.course.elapsedSec += Math.max(0, S.course.stepSec);
+  S.course.stepSec = 0;
+}
+
+function stopGuide() {
+  if (S.breathTimer) { clearInterval(S.breathTimer); S.breathTimer = null; }
+  S.course = null;
+  if ("speechSynthesis" in window) try { window.speechSynthesis.cancel(); } catch (_) {}
+  document.getElementById("breathBar").classList.remove("show");
+  document.getElementById("progFill").style.width = "0%";
+  if (S.mode === "facetsubo") stageSubbar.classList.remove("hidden");
+  renderPanel();
+}
+
+/* ===== ビフォー・アフター比較 ===== */
+function captureBefore() {
+  if (!S.running) { startDemoMode(); }
+  if (!S.lastKanso) { showToast("お顔が映ってから押してください 📷"); return; }
+  S.beforeSnap = { ...S.lastKanso, at: new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" }) };
+  S.afterCompare = null;
+  playChime(528, 0.2);
+  showToast(`ケア前を記録しました（表情 ${S.beforeSnap.smileScore}点）。ケア後に比較しましょう！`);
+  renderPanel();
+}
+
+function compareAfter() {
+  if (!S.beforeSnap || !S.lastKanso) return;
+  const dSmile = S.lastKanso.smileScore - S.beforeSnap.smileScore;
+  const dSym = S.lastKanso.symScore - S.beforeSnap.symScore;
+  S.afterCompare = {
+    before: S.beforeSnap,
+    after: { ...S.lastKanso },
+    dSmile, dSym
+  };
+  saveLogEntry({ addCount: false });
+  playChime(660, 0.35);
+  showToast("ケア前後の変化をチェックしました ✨");
+  renderPanel();
+}
+
+/* ===== いい顔診断カード画像生成（顔写真なし） ===== */
+function openCardModal() {
+  if (!S.lastKanso) { showToast("カメラまたはデモで計測してから作成してください ✨"); return; }
+  const k = S.lastKanso;
+  const rec = FACE_TSUBOS.find(t => t.id === k.recTsubo) || FACE_TSUBOS[0];
+  const c = document.createElement("canvas");
+  c.width = 900; c.height = 1125;
+  const g = c.getContext("2d");
+
+  // 背景グラデーション
+  const bg = g.createLinearGradient(0, 0, 900, 1125);
+  bg.addColorStop(0, "#0b1529"); bg.addColorStop(0.55, "#11213d"); bg.addColorStop(1, "#070d1a");
+  g.fillStyle = bg; g.fillRect(0, 0, 900, 1125);
+
+  // 外枠ゴールドフレーム
+  g.strokeStyle = "rgba(232, 201, 122, 0.55)"; g.lineWidth = 4;
+  g.strokeRect(36, 36, 828, 1053);
+  g.strokeStyle = "rgba(94, 234, 212, 0.25)"; g.lineWidth = 1.5;
+  g.strokeRect(48, 48, 804, 1029);
+
+  // ヘッダー
+  g.fillStyle = "#5eead4"; g.font = "700 24px 'BIZ UDPGothic', sans-serif"; g.textAlign = "center";
+  g.fillText("MIRROR AR SELF-CARE REPORT", 450, 112);
+  g.fillStyle = "#ffe8a3"; g.font = "700 40px 'BIZ UDPGothic', sans-serif";
+  g.fillText("今日のいい顔バランス診断", 450, 168);
+  g.fillStyle = "#94a3b8"; g.font = "500 22px 'BIZ UDPGothic', sans-serif";
+  g.fillText(getTodayKey().replace(/-/g, "."), 450, 208);
+
+  // タイプカード
+  g.fillStyle = "rgba(232, 201, 122, 0.12)";
+  g.fillRect(80, 246, 740, 130);
+  g.strokeStyle = "rgba(232, 201, 122, 0.5)"; g.lineWidth = 2;
+  g.strokeRect(80, 246, 740, 130);
+  g.fillStyle = "#e8c97a"; g.font = "600 22px 'BIZ UDPGothic', sans-serif";
+  g.fillText("あなたのいい顔タイプ", 450, 290);
+  g.fillStyle = "#ffffff"; g.font = "700 34px 'BIZ UDPGothic', sans-serif";
+  g.fillText(k.type, 450, 344);
+
+  // スコア2ボックス
+  const drawBox = (x, label, val, sub) => {
+    g.fillStyle = "rgba(255,255,255,0.05)"; g.fillRect(x, 408, 350, 160);
+    g.strokeStyle = "rgba(94,234,212,0.35)"; g.strokeRect(x, 408, 350, 160);
+    g.fillStyle = "#94a3b8"; g.font = "600 22px 'BIZ UDPGothic', sans-serif"; g.fillText(label, x + 175, 452);
+    g.fillStyle = "#5eead4"; g.font = "800 54px 'BIZ UDPGothic', sans-serif"; g.fillText(val, x + 175, 518);
+    if (sub) { g.fillStyle = "#ffe8a3"; g.font = "600 20px 'BIZ UDPGothic', sans-serif"; g.fillText(sub, x + 175, 550); }
+  };
+  const dSm = S.afterCompare ? (S.afterCompare.dSmile >= 0 ? `ケア後 +${S.afterCompare.dSmile}点` : "") : "";
+  const dSy = S.afterCompare ? (S.afterCompare.dSym >= 0 ? `ケア後 +${S.afterCompare.dSym}点` : "") : "";
+  drawBox(80, "表情いきいき度", `${k.smileScore}点`, dSm);
+  drawBox(470, "左右バランス", `${k.symScore}点`, dSy);
+
+  // 三停バランスバー
+  g.textAlign = "left";
+  g.fillStyle = "#ffe8a3"; g.font = "700 24px 'BIZ UDPGothic', sans-serif";
+  g.fillText(`三停バランス（上停 ${k.upperPct}% ／ 中停 ${k.midPct}% ／ 下停 ${k.lowPct}%）`, 80, 628);
+  const barW = 740, barY = 648, barH = 34;
+  const w1 = barW * (k.upperPct / 100), w2 = barW * (k.midPct / 100), w3 = barW - w1 - w2;
+  g.fillStyle = "#e8c97a"; g.fillRect(80, barY, w1, barH);
+  g.fillStyle = "#5eead4"; g.fillRect(80 + w1, barY, w2, barH);
+  g.fillStyle = "#f9a8d4"; g.fillRect(80 + w1 + w2, barY, w3, barH);
+
+  // おすすめツボ＆メッセージ
+  g.fillStyle = "rgba(255,255,255,0.045)"; g.fillRect(80, 720, 740, 230);
+  g.strokeStyle = "rgba(232,201,122,0.32)"; g.strokeRect(80, 720, 740, 230);
+  g.fillStyle = "#ffe8a3"; g.font = "700 25px 'BIZ UDPGothic', sans-serif";
+  g.fillText(`💆 今日のおすすめ顔ツボ：${rec.name}`, 106, 768);
+  g.fillStyle = "#f1f5f9"; g.font = "500 22px 'BIZ UDPGothic', sans-serif";
+  wrapCanvasText(g, k.msg, 106, 816, 688, 34);
+
+  // フッター
+  g.textAlign = "center";
+  g.fillStyle = "#94a3b8"; g.font = "500 20px 'BIZ UDPGothic', sans-serif";
+  g.fillText("『スマホをかざすだけでできる！鏡AR 顔マッサージ＆顔ツボ＋いい顔入門』", 450, 1018);
+  g.fillStyle = "#5eead4"; g.font = "500 18px 'BIZ UDPGothic', sans-serif";
+  g.fillText("🔒 端末内のみで計測・顔写真は一切保存されません", 450, 1054);
+
+  const url = c.toDataURL("image/png");
+  document.getElementById("cardPreviewImg").src = url;
+  document.getElementById("btnDownloadCard").href = url;
+  openModal("cardModal");
+}
+
+function wrapCanvasText(context, text, x, y, maxWidth, lineHeight) {
+  let line = "";
+  for (const ch of text) {
+    const test = line + ch;
+    if (context.measureText(test).width > maxWidth && line) {
+      context.fillText(line, x, y);
+      line = ch; y += lineHeight;
+    } else line = test;
+  }
+  if (line) context.fillText(line, x, y);
+}
+
+/* ===== AI相談プロンプトコピー ===== */
+async function copyAiPrompt() {
+  const k = S.lastKanso || { upperPct: 33, midPct: 34, lowPct: 33, smileScore: 80, symScore: 90, type: "調和バランス型" };
+  const rec = FACE_TSUBOS.find(t => t.id === k.recTsubo) || FACE_TSUBOS[0];
+  const prompt = [
+    "【鏡AR いい顔セルフケア相談】",
+    `・いい顔タイプ：${k.type}`,
+    `・三停バランス：上停${k.upperPct}% / 中停${k.midPct}% / 下停${k.lowPct}%`,
+    `・表情いきいき度：${k.smileScore}点 / 左右バランス：${k.symScore}点`,
+    `・おすすめ顔ツボ：${rec.name}`,
+    "",
+    "このバランスを活かして、今日を明るく穏やかな印象で過ごすための「3分でできるやさしい表情ストレッチ」「似合いやすい眉・口元のポイント」「おすすめのリラックス習慣」を、前向きで親しみやすいトーンで3つ提案してください。"
+  ].join("\n");
+  try {
+    await navigator.clipboard.writeText(prompt);
+    showToast("AI相談プロンプトをコピーしました！ChatGPTやGeminiに貼り付けて使えます 🤖✨", 4200);
+  } catch (_) {
+    window.prompt("以下をコピーしてAIに貼り付けてください：", prompt);
+  }
+}
+
+/* ===== いい顔カレンダーモーダル ===== */
+function openLogModal() {
+  const logs = loadLogs();
+  const streak = calcStreak(logs);
+  const keys = Object.keys(logs).sort();
+  const totalSessions = keys.reduce((a, k) => a + (logs[k].count || 0), 0);
+  const activeDays = keys.filter(k => logs[k].count > 0).length;
+
+  const daysHtml = [];
+  const wd = ["日","月","火","水","木","金","土"];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    const entry = logs[key];
+    const done = entry && entry.count > 0;
+    daysHtml.push(`
+      <div class="cal-day ${done ? "done" : ""}">
+        <div>${d.getMonth()+1}/${d.getDate()}(${wd[d.getDay()]})</div>
+        <div class="d-mark">${done ? "🌸" : "・"}</div>
+        <div class="d-sc">${entry && entry.bestSmile ? entry.bestSmile + "点" : "-"}</div>
+      </div>
+    `);
+  }
+
+  document.getElementById("logBody").innerHTML = `
+    <div class="cal-stats">
+      <div class="metric"><div class="k">連続日数</div><div class="v">${streak}日</div></div>
+      <div class="metric"><div class="k">累計ケア回数</div><div class="v">${totalSessions}回</div></div>
+      <div class="metric"><div class="k">実施した日</div><div class="v">${activeDays}日</div></div>
+    </div>
+    <div class="card">
+      <h3><span>🗓 直近7日間のいい顔スタンプ</span></h3>
+      <div class="cal-days">${daysHtml.join("")}</div>
+      <div class="sub">💡 30秒呼吸ガイドまたは朝・昼・夜コースを完了すると自動で🌸スタンプがつきます。</div>
+    </div>
+    <div class="panel-row" style="justify-content:space-between; margin-top:8px;">
+      <button class="action-btn" onclick="manualStampToday()">🌸 今日のケアを手動スタンプ</button>
+      <button class="mini-btn" onclick="clearLogs()">記録をリセット</button>
+    </div>
+    <div class="disclaimer">※記録はこのスマホのブラウザ内（localStorage）だけに保存され、外部には送信されません。</div>
+  `;
+  openModal("logModal");
+}
+function manualStampToday() {
+  saveLogEntry({ addCount: true });
+  playChime(660, 0.25);
+  openLogModal();
+  showToast("今日のいい顔スタンプを記録しました 🌸");
+}
+function clearLogs() {
+  if (!confirm("このスマホ内のケア記録をすべてリセットしますか？")) return;
+  localStorage.removeItem(LOG_KEY);
+  updateLogBadge();
+  openLogModal();
+  showToast("記録をリセットしました。");
+}
+
+function openModal(id) { document.getElementById(id).classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+/* ===== パネル描画 ===== */
 function renderPanel() {
   stageSubbar.classList.toggle("hidden", S.mode !== "facetsubo" || !!S.breathTimer);
   let html = "";
   if (S.mode === "facetsubo") {
-    const filters = [["all","すべて"],["eye","👀 目の疲れ"],["relax","🌿 眉間リラックス"],["smile","😊 笑顔・輪郭"]];
-    const sel = FACE_TSUBOS.find(t => t.id === S.selectedTsubo) || FACE_TSUBOS[0];
-    html += `<div class="safe-banner">💡 <b>摩擦NGルール：</b>乳液・クリーム後の肌に、指の腹で「痛気持ちいい未満」のやさしさで行いましょう（1日3分目安）。</div>`;
+    const filters = [
+      ["basic", "⭐ 基本7"],
+      ["all", "全12ツボ"],
+      ["eye", "👀 目元"],
+      ["relax", "🌿 癒し"],
+      ["smile", "😊 笑顔・輪郭"]
+    ];
+    const filtered = getFilteredFaceTsubos();
+    let sel = filtered.find(t => t.id === S.selectedTsubo) || filtered[0] || FACE_TSUBOS[0];
+    if (S.course) {
+      const st = COURSES[S.course.id].steps[S.course.stepIdx];
+      if (st.kind === "tsubo") sel = FACE_TSUBOS.find(t => t.id === st.id) || sel;
+    }
+
+    html += `<div class="course-bar">
+      <button class="course-btn ${S.course?.id==='morning'?'active':''}" onclick="startCourse('morning')">🌅 朝3分<small>シャキッと</small></button>
+      <button class="course-btn ${S.course?.id==='noon'?'active':''}" onclick="startCourse('noon')">☀️ 昼1分<small>目元リセット</small></button>
+      <button class="course-btn ${S.course?.id==='night'?'active':''}" onclick="startCourse('night')">🌙 夜3分<small>全解放ケア</small></button>
+    </div>`;
+
+    html += `<div class="safe-banner">💡 <b>摩擦NG：</b>乳液・クリーム後に指の腹で「痛気持ちいい未満」（1日3分目安）。音声ONなら目を閉じてもOK。</div>`;
     html += `<div class="panel-row"><div class="chip-group">` +
       filters.map(([k,v]) => `<button class="chip ${S.filter===k?'on':''}" onclick="setFilter('${k}')">${v}</button>`).join("") +
-      `</div><button class="action-btn" onclick="startBreathTimer()">🌿 30秒 呼吸ガイド</button></div>`;
+      `</div><button class="action-btn" onclick="startBreathTimer()">🌿 30秒呼吸</button></div>`;
+
     if (S.layer !== "routes") {
       html += `<div class="tsubo-list">` +
-        FACE_TSUBOS.filter(t => S.filter==="all" || t.cat.includes(S.filter))
-          .map(t => `<button class="tsubo-pill ${t.id===sel.id?'active':''}" onclick="pickFaceTsubo('${t.id}')">${t.name.split("（")[0]}</button>`).join("") +
+        filtered.map(t => `<button class="tsubo-pill ${t.id===sel.id?'active':''} ${t.basic?'':'ext'}" onclick="pickFaceTsubo('${t.id}')">${t.name.split("（")[0]}${t.basic?'':'+'}</button>`).join("") +
         `</div>`;
       html += `
         <div class="card">
-          <h3><span>💆 ${sel.name}</span><span style="font-size:10.5px;color:var(--mint)">画面のピンをタップ可</span></h3>
+          <h3><span>💆 ${sel.name}${sel.basic ? '' : '<span class="tag-plus">アプリ＋α</span>'}</span><span style="font-size:10px;color:var(--mint)">ピンをタップ可</span></h3>
           <p><b>場所：</b>${sel.place}<br><b>押し方：</b>${sel.press}</p>
           <div class="sub">✨ <b>いい顔ひとこと：</b>${sel.kanso}</div>
         </div>`;
     } else {
-      const rts = MASSAGE_ROUTES.filter(r => S.filter==="all" || r.cat.includes(S.filter));
+      const rts = MASSAGE_ROUTES.filter(r => S.filter==="all" || S.filter==="basic" || r.cat.includes(S.filter));
       html += rts.map(r => `<div class="card"><h3><span style="color:${r.color}">〰️ ${r.name}</span></h3><p>${r.tip}</p></div>`).join("");
     }
     html += `<div class="disclaimer">※セルフケアの目安です。痛みや肌トラブルがある場合は無理に行わないでください。</div>`;
+
   } else if (S.mode === "kanso") {
     const k = S.lastKanso || { upperPct: 33, midPct: 34, lowPct: 33, smileScore: 82, symScore: 91, type: "計測待機中", msg: "カメラ（またはデモ）を起動すると、お顔の三停バランスと表情の印象を読み取ります。", recTsubo: "indo", recFilter: "relax" };
+    const cmp = S.afterCompare;
+    const smileDelta = cmp ? `<span class="${cmp.dSmile >= 0 ? 'delta-pos' : 'delta-neu'}">${cmp.dSmile >= 0 ? '+' : ''}${cmp.dSmile}点</span>` : "";
+    const symDelta = cmp ? `<span class="${cmp.dSym >= 0 ? 'delta-pos' : 'delta-neu'}">${cmp.dSym >= 0 ? '+' : ''}${cmp.dSym}点</span>` : "";
+
     html += `
       <div class="metrics">
         <div class="metric"><div class="k">上停 / 中停 / 下停</div><div class="v">${k.upperPct}:${k.midPct}:${k.lowPct}</div></div>
-        <div class="metric"><div class="k">表情いきいき度</div><div class="v">${k.smileScore}点</div></div>
-        <div class="metric"><div class="k">左右バランス</div><div class="v">${k.symScore}点</div></div>
-      </div>
+        <div class="metric"><div class="k">表情いきいき度</div><div class="v">${k.smileScore}点${smileDelta}</div></div>
+        <div class="metric"><div class="k">左右バランス</div><div class="v">${k.symScore}点${symDelta}</div></div>
+      </div>`;
+
+    if (cmp) {
+      const msgBA = cmp.dSmile > 0
+        ? `表情いきいき度が <b>+${cmp.dSmile}点アップ</b>！口元がやわらかくなりました✨`
+        : "穏やかなバランスをキープしています。毎晩3分の積み重ねがいい顔を育てます✨";
+      html += `<div class="ba-banner">✨ <b>ビフォー・アフター比較（${cmp.before.at} → 現在）</b><br>${msgBA}</div>`;
+    }
+
+    html += `<div class="action-grid">
+      <button class="action-btn" onclick="captureBefore()">📸 ケア前を記録${S.beforeSnap ? ' ✓' : ''}</button>
+      ${S.beforeSnap ? `<button class="action-btn rose" onclick="compareAfter()">✨ ケア後と比較</button>` : ""}
+      <button class="action-btn gold" onclick="openCardModal()">🎴 診断カード保存</button>
+      <button class="action-btn" onclick="copyAiPrompt()">🤖 AI相談コピー</button>
+    </div>`;
+
+    html += `
       <div class="card">
         <h3><span>✨ ${k.type}</span><button class="action-btn gold" onclick="goRecCare('${k.recTsubo}','${k.recFilter}')">おすすめケアへ →</button></h3>
         <p>${k.msg}</p>
-        <div class="sub">💡 ヒント：「画面を止める」を押すと静止画のままゆっくり確認できます。</div>
+        <div class="sub">💡 「止める」ボタンで静止画のまま確認できます。ケア前後の比較にもぜひご活用ください。</div>
       </div>
       <div class="disclaimer">※人相バランスは東洋の伝統的な知恵を楽しむための目安です。</div>
     `;
+
   } else {
-    const sel = HAND_TSUBOS.find(t => t.id === S.selectedHand) || HAND_TSUBOS[0];
-    html += `<div class="panel-row"><span style="font-size:12px;color:var(--gold-bright);font-weight:700">🖐️ 付録：手のひら・手の甲をかざすだけ</span><button class="action-btn" onclick="startBreathTimer()">🌿 30秒 呼吸ガイド</button></div>`;
+    const hFilters = [
+      ["basic", "⭐ 基本4"],
+      ["palm", "🖐️ 手のひら(6)"],
+      ["back", "🤚 手の甲(5)"]
+    ];
+    const hList = getFilteredHandTsubos();
+    const sel = hList.find(t => t.id === S.selectedHand) || hList[0] || HAND_TSUBOS[0];
+    html += `<div class="panel-row"><div class="chip-group">` +
+      hFilters.map(([k,v]) => `<button class="chip ${S.handFilter===k?'on':''}" onclick="setHandFilter('${k}')">${v}</button>`).join("") +
+      `</div><button class="action-btn" onclick="startBreathTimer()">🌿 30秒呼吸</button></div>`;
     html += `<div class="tsubo-list">` +
-      HAND_TSUBOS.map(t => `<button class="tsubo-pill ${t.id===sel.id?'active':''}" onclick="pickHandTsubo('${t.id}')">${t.name.split("（")[0]}</button>`).join("") +
+      hList.map(t => `<button class="tsubo-pill ${t.id===sel.id?'active':''} ${t.basic?'':'ext'}" onclick="pickHandTsubo('${t.id}')">${t.name.split("（")[0]}${t.basic?'':'+'}</button>`).join("") +
       `</div>`;
     html += `
       <div class="card">
-        <h3><span>🖐️ ${sel.name}</span></h3>
+        <h3><span>${sel.side==='palm'?'🖐️':'🤚'} ${sel.name}${sel.basic ? '' : '<span class="tag-plus">アプリ＋α</span>'}</span></h3>
         <p><b>場所：</b>${sel.place}<br><b>押し方：</b>${sel.press}</p>
         <div class="sub">🌿 ${sel.note}</div>
       </div>
-      <div class="disclaimer">※通勤中やデスクワークの合間にも使える付録モードです。</div>
+      <div class="disclaimer">※通勤中やデスクワークの合間にも使える付録モードです（手のひら・手の甲を切り替えてご使用ください）。</div>
     `;
   }
   panel.innerHTML = html;
 }
 
-window.setFilter = k => { S.filter = k; renderPanel(); };
+window.setFilter = k => { S.filter = k; const l = getFilteredFaceTsubos(); if (l[0] && !l.some(t => t.id === S.selectedTsubo)) S.selectedTsubo = l[0].id; renderPanel(); };
+window.setHandFilter = k => { S.handFilter = k; const l = getFilteredHandTsubos(); if (l[0] && !l.some(t => t.id === S.selectedHand)) S.selectedHand = l[0].id; renderPanel(); };
 window.pickFaceTsubo = id => { S.selectedTsubo = id; renderPanel(); };
 window.pickHandTsubo = id => { S.selectedHand = id; renderPanel(); };
 window.goRecCare = (id, flt) => {
-  S.mode = "facetsubo"; S.filter = flt || "all"; S.selectedTsubo = id; S.layer = "both";
+  S.mode = "facetsubo"; S.filter = flt || "basic"; S.selectedTsubo = id; S.layer = "both";
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === "facetsubo"));
   document.querySelectorAll(".layer-btn").forEach(b => b.classList.toggle("on", b.dataset.layer === "both"));
   renderPanel();
   showToast("今のバランスにおすすめの顔ツボ＆流すルートを光らせました 💆");
 };
 window.startBreathTimer = startBreathTimer;
+window.startCourse = startCourse;
+window.captureBefore = captureBefore;
+window.compareAfter = compareAfter;
+window.openCardModal = openCardModal;
+window.copyAiPrompt = copyAiPrompt;
+window.closeModal = closeModal;
+window.manualStampToday = manualStampToday;
+window.clearLogs = clearLogs;
 
 document.querySelectorAll(".tab-btn").forEach(btn => {
   btn.addEventListener("click", () => {
+    if (S.course && btn.dataset.mode !== "facetsubo") stopGuide();
     S.mode = btn.dataset.mode;
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
     S.frozen = false;
     document.getElementById("btnFreeze").classList.remove("on");
-    document.getElementById("btnFreeze").textContent = "⏸ 画面を止める";
+    document.getElementById("btnFreeze").textContent = "⏸ 止める";
     renderPanel();
   });
 });
@@ -1013,6 +1662,15 @@ document.querySelectorAll(".layer-btn").forEach(btn => {
   });
 });
 
+document.getElementById("btnVoice").addEventListener("click", () => {
+  S.voiceOn = !S.voiceOn;
+  const b = document.getElementById("btnVoice");
+  b.classList.toggle("mint-on", S.voiceOn);
+  b.textContent = S.voiceOn ? "🔊 音声ON" : "🔇 音声";
+  if (S.voiceOn) speak("音声ガイドをオンにしました。");
+  else if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+});
+document.getElementById("btnLog").addEventListener("click", openLogModal);
 document.getElementById("btnStartCam").addEventListener("click", startCamera);
 document.getElementById("btnStartDemo").addEventListener("click", startDemoMode);
 document.getElementById("btnDemo").addEventListener("click", () => { if (S.demo) startCamera(); else startDemoMode(); });
@@ -1021,10 +1679,11 @@ document.getElementById("btnFreeze").addEventListener("click", () => {
   S.frozen = !S.frozen;
   const b = document.getElementById("btnFreeze");
   b.classList.toggle("on", S.frozen);
-  b.textContent = S.frozen ? "▶ 再開する" : "⏸ 画面を止める";
+  b.textContent = S.frozen ? "▶ 再開" : "⏸ 止める";
   if (S.frozen) renderPanel();
 });
-document.getElementById("btnStopBreath").addEventListener("click", stopBreathTimer);
+document.getElementById("btnStopBreath").addEventListener("click", stopGuide);
+document.getElementById("btnSkipStep").addEventListener("click", skipCourseStep);
 
 canvas.addEventListener("pointerdown", e => {
   const rect = canvas.getBoundingClientRect();
@@ -1043,6 +1702,7 @@ setInterval(() => {
   if (S.mode === "kanso" && S.running && !S.frozen && S.lastKanso) renderPanel();
 }, 1200);
 
+updateLogBadge();
 renderPanel();
 requestAnimationFrame(tick);
 if ('serviceWorker' in navigator) {
