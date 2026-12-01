@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>鏡AR 顔マッサージ＆顔ツボ＋いい顔ナビ｜v2.0</title>
+<title>鏡AR 顔マッサージ＆顔ツボ＋いい顔ナビ｜v2.1</title>
 <style>
   :root {
     --bg: #070d1a;
@@ -294,7 +294,7 @@
 <div class="app">
   <header>
     <div class="head-top">
-      <div class="brand">🪞 鏡AR 顔マッサージ＆顔ツボ <span class="badge-ver">v2.0</span></div>
+      <div class="brand">🪞 鏡AR 顔マッサージ＆顔ツボ <span class="badge-ver">v2.1</span></div>
       <div class="head-tools">
         <button id="btnVoice" class="mini-btn" title="音声ガイドON/OFF">🔇 音声</button>
         <button id="btnLog" class="mini-btn">📅 記録</button>
@@ -770,12 +770,12 @@ function initModels() {
   }
 }
 
-async function startCamera() {
+async function startCamera(isAutoSwitch = false) {
   try {
     initModels();
     if (video.srcObject) video.srcObject.getTracks().forEach(t => t.stop());
     const stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: S.facing, width: { ideal: 720 }, height: { ideal: 960 } },
+      video: { facingMode: { ideal: S.facing }, width: { ideal: 720 }, height: { ideal: 960 } },
       audio: false
     });
     video.srcObject = stream;
@@ -786,7 +786,11 @@ async function startCamera() {
     document.getElementById("btnDemo").classList.remove("on");
     liveDot.classList.remove("off");
     statusText.textContent = S.facing === "user" ? "鏡AR 起動中" : "背面AR 起動中";
-    showToast("カメラを起動しました。お顔に光のガイドが重なります ✨");
+    if (isAutoSwitch) {
+      showToast(S.facing === "environment" ? "手のツボ用に背面カメラへ切り替えました 🖐️" : "鏡AR（インカメラ）へ切り替えました 🪞", 2600);
+    } else {
+      showToast(S.facing === "environment" ? "背面カメラを起動しました。手をかざしてください 🖐️" : "カメラを起動しました。お顔に光のガイドが重なります ✨");
+    }
     renderPanel();
   } catch (err) {
     showToast("カメラを起動できなかったため、デモ表示で起動します。", 4200);
@@ -1650,6 +1654,11 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
     S.frozen = false;
     document.getElementById("btnFreeze").classList.remove("on");
     document.getElementById("btnFreeze").textContent = "⏸ 止める";
+    const desiredFacing = (S.mode === "handtsubo") ? "environment" : "user";
+    if (S.facing !== desiredFacing) {
+      S.facing = desiredFacing;
+      if (S.running && !S.demo) startCamera(true);
+    }
     renderPanel();
   });
 });
@@ -1671,10 +1680,10 @@ document.getElementById("btnVoice").addEventListener("click", () => {
   else if ("speechSynthesis" in window) window.speechSynthesis.cancel();
 });
 document.getElementById("btnLog").addEventListener("click", openLogModal);
-document.getElementById("btnStartCam").addEventListener("click", startCamera);
+document.getElementById("btnStartCam").addEventListener("click", () => startCamera(false));
 document.getElementById("btnStartDemo").addEventListener("click", startDemoMode);
-document.getElementById("btnDemo").addEventListener("click", () => { if (S.demo) startCamera(); else startDemoMode(); });
-document.getElementById("btnFlip").addEventListener("click", () => { S.facing = S.facing === "user" ? "environment" : "user"; startCamera(); });
+document.getElementById("btnDemo").addEventListener("click", () => { if (S.demo) startCamera(false); else startDemoMode(); });
+document.getElementById("btnFlip").addEventListener("click", () => { S.facing = S.facing === "user" ? "environment" : "user"; startCamera(false); });
 document.getElementById("btnFreeze").addEventListener("click", () => {
   S.frozen = !S.frozen;
   const b = document.getElementById("btnFreeze");
