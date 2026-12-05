@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>鏡AR 顔マッサージ＆顔ツボ＋いい顔ナビ｜v2.2</title>
+<title>鏡AR 顔マッサージ＆顔ツボ＋いい顔ナビ｜v2.3</title>
 <style>
   :root {
     --bg: #070d1a;
@@ -294,7 +294,7 @@
 <div class="app">
   <header>
     <div class="head-top">
-      <div class="brand">🪞 鏡AR 顔マッサージ＆顔ツボ <span class="badge-ver">v2.2</span></div>
+      <div class="brand">🪞 鏡AR 顔マッサージ＆顔ツボ <span class="badge-ver">v2.3</span></div>
       <div class="head-tools">
         <button id="btnVoice" class="mini-btn" title="音声ガイドON/OFF">🔇 音声</button>
         <button id="btnLog" class="mini-btn">📅 記録</button>
@@ -310,7 +310,7 @@
   <nav class="tabs">
     <button class="tab-btn active" data-mode="facetsubo">💆 顔マッサージ<small>12ツボ＋自動3分</small></button>
     <button class="tab-btn" data-mode="kanso">✨ いい顔診断<small>前後比較・カード</small></button>
-    <button class="tab-btn" data-mode="handtsubo">🖐️ 付録ハンド<small>手のツボ19種＋コース</small></button>
+    <button class="tab-btn" data-mode="handtsubo">🖐️ 付録ハンド<small>19ツボ＋流し＋コース</small></button>
   </nav>
 
   <main class="stage">
@@ -327,14 +327,14 @@
 
     <div id="stageSubbar" class="stage-subbar">
       <button class="layer-btn on" data-layer="both">✨ ツボ＋流す矢印</button>
-      <button class="layer-btn" data-layer="pins">📍 顔ツボのみ</button>
+      <button id="btnLayerPins" class="layer-btn" data-layer="pins">📍 顔ツボのみ</button>
       <button class="layer-btn" data-layer="routes">〰️ 流す矢印のみ</button>
     </div>
 
     <div id="startOverlay" class="start-overlay">
       <div class="mirror-icon">🪞</div>
-      <h2>スマホをかざすだけでできる！<br>鏡AR 顔マッサージ＆顔ツボ v2.2</h2>
-      <p>顔ツボ12種・流す光の矢印・朝昼夜の自動3分コース（音声ガイド付き）・いい顔前後比較・手のツボ19種＆自動コースをスマホ内だけで体験できます。</p>
+      <h2>スマホをかざすだけでできる！<br>鏡AR 顔マッサージ＆顔ツボ v2.3</h2>
+      <p>顔ツボ12種・流す光の矢印・朝昼夜の自動3分コース（音声ガイド付き）・いい顔前後比較・手のツボ19種＆ハンドマッサージ流しをスマホ内だけで体験できます。</p>
       <button id="btnStartCam" class="btn-primary">📷 カメラを起動して鏡ARを試す</button>
       <button id="btnStartDemo" class="btn-secondary">カメラなしでデモ体験する</button>
     </div>
@@ -698,13 +698,67 @@ const HAND_TSUBOS = [
   }
 ];
 
-/* 手のツボ 自動ガイドコース（30秒〜1分） */
+/* 手のマッサージ 流す光の矢印（4ルート） */
+const HAND_MASSAGE_ROUTES = [
+  {
+    id: "palm_flow", name: "手のひら・母指球ほぐし流し", side: "palm", color: "#f9a8d4",
+    getPaths: lm => {
+      const mid = { x: lm[0].x * 0.45 + lm[9].x * 0.55, y: lm[0].y * 0.45 + lm[9].y * 0.55 };
+      const thumbPad = { x: lm[1].x * 0.55 + lm[2].x * 0.45, y: lm[1].y * 0.55 + lm[2].y * 0.45 };
+      return [
+        [lm[0], mid, thumbPad],
+        [mid, lm[5]],
+        [mid, lm[17]]
+      ];
+    },
+    tip: "手首から手のひら中央（労宮）を通り、親指の付け根（母指球）や指の付け根へ放射状にやさしく広げ流します。"
+  },
+  {
+    id: "back_flow", name: "手の甲・骨のあいだ流し", side: "back", color: "#5eead4",
+    getPaths: lm => {
+      const m = (a, b, w = 0.5) => ({ x: lm[a].x * (1 - w) + lm[b].x * w, y: lm[a].y * (1 - w) + lm[b].y * w });
+      const b1 = m(5, 9), b2 = m(9, 13), b3 = m(13, 17);
+      const w1 = { x: b1.x * 0.25 + lm[0].x * 0.75, y: b1.y * 0.25 + lm[0].y * 0.75 };
+      const w2 = { x: b2.x * 0.25 + lm[0].x * 0.75, y: b2.y * 0.25 + lm[0].y * 0.75 };
+      const w3 = { x: b3.x * 0.25 + lm[0].x * 0.75, y: b3.y * 0.25 + lm[0].y * 0.75 };
+      return [
+        [b1, w1],
+        [b2, w2],
+        [b3, w3]
+      ];
+    },
+    tip: "指の付け根から手首へ向かって、手の甲の骨と骨のあいだを反対の親指でスーッと流します。めぐりケアに最適です。"
+  },
+  {
+    id: "finger_flow", name: "5本指すっきり流し", side: "both", color: "#ffe8a3",
+    getPaths: lm => [
+      [lm[2], lm[3], lm[4]],
+      [lm[5], lm[6], lm[7], lm[8]],
+      [lm[9], lm[10], lm[11], lm[12]],
+      [lm[13], lm[14], lm[15], lm[16]],
+      [lm[17], lm[18], lm[19], lm[20]]
+    ],
+    tip: "指の付け根から指先へ向かって、反対の指で1本ずつくるくると引き抜くように流します。手先の冷えやスマホ疲れに。"
+  },
+  {
+    id: "wrist_flow", name: "手首じんわり温め流し", side: "both", color: "#7dd3fc",
+    getPaths: lm => {
+      const thumbSide = { x: lm[0].x * 0.55 + lm[1].x * 0.45, y: lm[0].y * 0.75 + lm[1].y * 0.25 };
+      const pinkySide = { x: lm[0].x + (lm[17].x - lm[5].x) * 0.34, y: lm[0].y + (lm[17].y - lm[5].y) * 0.10 };
+      return [[thumbSide, lm[0], pinkySide]];
+    },
+    tip: "手首のしわに沿って、親指側から小指側へ反対の手のひらで包み込むようにやさしくなで流します。"
+  }
+];
+
+/* 手のツボ＆ハンドマッサージ 自動ガイドコース */
 const HAND_COURSES = {
   hand_desk: {
-    id: "hand_desk", mode: "handtsubo", title: "💻 デスク30秒 目・首リセット", short: "デスク30秒",
+    id: "hand_desk", mode: "handtsubo", title: "💻 デスク45秒 目・首リセット", short: "デスク45秒",
     steps: [
-      { kind: "hand", id: "gokoku", sec: 16, voice: "デスクの30秒リセットです。まずは手の甲の合谷を、人差し指の骨の下へじんわり押しましょう。" },
-      { kind: "hand", id: "yoro", sec: 16, voice: "次は手首の小指側、養老です。目の疲れや首肩のこわばりをふっとゆるめましょう。" }
+      { kind: "hand", id: "gokoku", sec: 16, voice: "デスクのリセットコースです。まずは手の甲の合谷を、人差し指の骨の下へじんわり押しましょう。" },
+      { kind: "hand", id: "yoro", sec: 16, voice: "次は手首の小指側、養老です。目の疲れや首肩のこわばりをふっとゆるめましょう。" },
+      { kind: "hand_route", id: "back_flow", sec: 16, voice: "仕上げに光の矢印に合わせて、手の甲の骨のあいだを指の付け根から手首へスーッと流しましょう。" }
     ]
   },
   hand_refresh: {
@@ -713,7 +767,7 @@ const HAND_COURSES = {
       { kind: "hand", id: "chusho_tip", sec: 16, voice: "午後の1分リフレッシュです。まずは中指の先端、中衝をキュッとやさしくつまみましょう。" },
       { kind: "hand", id: "shofu", sec: 16, voice: "次は手のひら、薬指と小指の下にある少府です。深呼吸しながらじんわり押します。" },
       { kind: "hand", id: "shoyo", sec: 16, voice: "次は人差し指の爪の生え際、商陽を軽くつまんで頭をクリアに切り替えましょう。" },
-      { kind: "hand", id: "rakuchin", sec: 16, voice: "仕上げは手の甲の落枕です。人差し指と中指の骨のあいだをやさしくほぐして完了です。" }
+      { kind: "hand_route", id: "finger_flow", sec: 16, voice: "仕上げに5本指を付け根から指先へ、1本ずつすっと引き抜くように流して完了です。" }
     ]
   },
   hand_night: {
@@ -721,8 +775,8 @@ const HAND_COURSES = {
     steps: [
       { kind: "hand", id: "rokyu", sec: 16, voice: "寝る前の1分リラックスです。まずは手のひら中央の労宮を、長い吐く息と一緒にじんわり押しましょう。" },
       { kind: "hand", id: "shinmon", sec: 16, voice: "次は手首の小指側、神門です。1日の緊張をやさしくほどいていきます。" },
-      { kind: "hand", id: "dairyo", sec: 16, voice: "次は手首のしわの真ん中、大陵です。手首の力を抜いてそっと押しましょう。" },
-      { kind: "hand", id: "taien", sec: 16, voice: "仕上げは手首の親指側、太淵です。ゆったり深い呼吸を感じながら休みましょう。" }
+      { kind: "hand_route", id: "palm_flow", sec: 16, voice: "光の矢印に合わせて、手のひら中央から親指の付け根へゆったり広げ流しましょう。" },
+      { kind: "hand_route", id: "wrist_flow", sec: 16, voice: "最後に手首のしわを包み込むようにやさしく温め流して終了です。お疲れさまでした。" }
     ]
   }
 };
@@ -1074,9 +1128,15 @@ function drawScene(now, W, H, dpr) {
   } else {
     if (S.handLm) {
       const handCourse = (S.course && S.course.mode === "handtsubo") ? HAND_COURSES[S.course.id] : null;
-      const onlyHandId = handCourse ? handCourse.steps[S.course.stepIdx].id : null;
-      drawHandTsuboOverlay(S.handLm, W, H, vw, vh, mirror, dpr, now, onlyHandId);
-      if (!S.demo) statusText.textContent = handCourse ? `${handCourse.short} 進行中 🖐️` : "手のツボAR 追従中 🖐️";
+      if (handCourse) {
+        const st = handCourse.steps[S.course.stepIdx];
+        if (st.kind === "hand_route") drawHandMassageRoutes(S.handLm, W, H, vw, vh, mirror, dpr, now, st.id);
+        else drawHandTsuboOverlay(S.handLm, W, H, vw, vh, mirror, dpr, now, st.id);
+      } else {
+        if (S.layer === "both" || S.layer === "routes") drawHandMassageRoutes(S.handLm, W, H, vw, vh, mirror, dpr, now, null);
+        if (S.layer === "both" || S.layer === "pins") drawHandTsuboOverlay(S.handLm, W, H, vw, vh, mirror, dpr, now, null);
+      }
+      if (!S.demo) statusText.textContent = handCourse ? `${handCourse.short} 進行中 🖐️` : "ハンドAR 追従中 🖐️";
     } else {
       drawGuideFrame(W, H, dpr, "手のひら・手の甲をかざしてください");
       if (!S.demo) statusText.textContent = "手を探しています…";
@@ -1246,6 +1306,58 @@ function drawKansoOverlay(lm, W, H, vw, vh, mirror, dpr, now) {
   ctx.restore();
 }
 
+function getFilteredHandRoutes() {
+  if (S.handFilter === "basic" || S.handFilter === "all") return HAND_MASSAGE_ROUTES;
+  return HAND_MASSAGE_ROUTES.filter(r => r.side === "both" || r.side === S.handFilter);
+}
+
+function drawHandMassageRoutes(lm, W, H, vw, vh, mirror, dpr, now, onlyRouteId) {
+  const phase = (now * 0.00055) % 1;
+  const list = onlyRouteId ? HAND_MASSAGE_ROUTES.filter(r => r.id === onlyRouteId) : getFilteredHandRoutes();
+  list.forEach(rt => {
+    rt.getPaths(lm).forEach(rawPts => {
+      const pts = rawPts.map(p => projectPoint(p.x, p.y, W, H, vw, vh, mirror));
+      if (pts.length < 2) return;
+      ctx.save();
+      ctx.strokeStyle = rt.color;
+      ctx.globalAlpha = onlyRouteId ? 0.88 : 0.62;
+      ctx.lineWidth = (onlyRouteId ? 3.5 : 2.5) * dpr;
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.setLineDash([7 * dpr, 5 * dpr]);
+      ctx.lineDashOffset = -now * 0.025 * dpr;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const a = pts[pts.length - 2], b = pts[pts.length - 1];
+      const ang = Math.atan2(b.y - a.y, b.x - a.x);
+      const hl = 9 * dpr;
+      ctx.globalAlpha = 0.92;
+      ctx.fillStyle = rt.color;
+      ctx.beginPath();
+      ctx.moveTo(b.x, b.y);
+      ctx.lineTo(b.x - hl * Math.cos(ang - 0.5), b.y - hl * Math.sin(ang - 0.5));
+      ctx.lineTo(b.x - hl * Math.cos(ang + 0.5), b.y - hl * Math.sin(ang + 0.5));
+      ctx.closePath(); ctx.fill();
+
+      const segs = pts.length - 1;
+      const f = phase * segs;
+      const si = Math.min(segs - 1, Math.floor(f));
+      const st = f - si;
+      const gx = pts[si].x + (pts[si+1].x - pts[si].x) * st;
+      const gy = pts[si].y + (pts[si+1].y - pts[si].y) * st;
+      ctx.globalAlpha = 0.95;
+      ctx.beginPath(); ctx.arc(gx, gy, 4.8 * dpr, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff"; ctx.fill();
+      ctx.beginPath(); ctx.arc(gx, gy, 9.5 * dpr, 0, Math.PI * 2);
+      ctx.fillStyle = rt.color; ctx.globalAlpha = 0.38; ctx.fill();
+      ctx.restore();
+    });
+  });
+}
+
 function drawHandTsuboOverlay(lm, W, H, vw, vh, mirror, dpr, now, onlyHandId = null) {
   const pulse = 1 + 0.24 * Math.sin(now * 0.006);
   const chains = [[0,1,2,3,4],[0,5,6,7,8],[0,9,10,11,12],[0,13,14,15,16],[0,17,18,19,20]];
@@ -1387,7 +1499,9 @@ function startCourse(courseId) {
       ? (FACE_TSUBOS.find(t => t.id === curStep.id)?.name.split("（")[0] || "")
       : curStep.kind === "hand"
         ? (HAND_TSUBOS.find(t => t.id === curStep.id)?.name.split("（")[0] || "")
-        : (MASSAGE_ROUTES.find(r => r.id === curStep.id)?.name || "");
+        : curStep.kind === "hand_route"
+          ? (HAND_MASSAGE_ROUTES.find(r => r.id === curStep.id)?.name || "")
+          : (MASSAGE_ROUTES.find(r => r.id === curStep.id)?.name || "");
     document.getElementById("breathPhase").textContent =
       `[${S.course.stepIdx + 1}/${c.steps.length}] ${itemName}｜${pressing ? "吐きながら" : "吸いながら"}（${rem4}秒）`;
     document.getElementById("breathSub").textContent =
@@ -1414,7 +1528,7 @@ function stopGuide() {
   if ("speechSynthesis" in window) try { window.speechSynthesis.cancel(); } catch (_) {}
   document.getElementById("breathBar").classList.remove("show");
   document.getElementById("progFill").style.width = "0%";
-  if (S.mode === "facetsubo") stageSubbar.classList.remove("hidden");
+  if (S.mode === "facetsubo" || S.mode === "handtsubo") stageSubbar.classList.remove("hidden");
   renderPanel();
 }
 
@@ -1621,7 +1735,9 @@ function closeModal(id) { document.getElementById(id).classList.remove("open"); 
 
 /* ===== パネル描画 ===== */
 function renderPanel() {
-  stageSubbar.classList.toggle("hidden", S.mode !== "facetsubo" || !!S.breathTimer);
+  stageSubbar.classList.toggle("hidden", (S.mode !== "facetsubo" && S.mode !== "handtsubo") || !!S.breathTimer);
+  const btnPins = document.getElementById("btnLayerPins");
+  if (btnPins) btnPins.textContent = S.mode === "handtsubo" ? "📍 手ツボのみ" : "📍 顔ツボのみ";
   let html = "";
   if (S.mode === "facetsubo") {
     const filters = [
@@ -1710,31 +1826,40 @@ function renderPanel() {
     ];
     const hList = getFilteredHandTsubos();
     let sel = hList.find(t => t.id === S.selectedHand) || hList[0] || HAND_TSUBOS[0];
+    let activeHandRoute = null;
     if (S.course && S.course.mode === "handtsubo") {
       const st = HAND_COURSES[S.course.id].steps[S.course.stepIdx];
-      sel = HAND_TSUBOS.find(t => t.id === st.id) || sel;
+      if (st.kind === "hand_route") activeHandRoute = HAND_MASSAGE_ROUTES.find(r => r.id === st.id);
+      else sel = HAND_TSUBOS.find(t => t.id === st.id) || sel;
     }
 
     html += `<div class="course-bar">
-      <button class="course-btn ${S.course?.id==='hand_desk'?'active':''}" onclick="startCourse('hand_desk')">💻 デスク30秒<small>目・首リセット</small></button>
-      <button class="course-btn ${S.course?.id==='hand_refresh'?'active':''}" onclick="startCourse('hand_refresh')">⚡ 午後1分<small>シャキッと切替</small></button>
-      <button class="course-btn ${S.course?.id==='hand_night'?'active':''}" onclick="startCourse('hand_night')">🌙 寝る前1分<small>リラックス</small></button>
+      <button class="course-btn ${S.course?.id==='hand_desk'?'active':''}" onclick="startCourse('hand_desk')">💻 デスク45秒<small>目・首＋甲流し</small></button>
+      <button class="course-btn ${S.course?.id==='hand_refresh'?'active':''}" onclick="startCourse('hand_refresh')">⚡ 午後1分<small>切替＋指流し</small></button>
+      <button class="course-btn ${S.course?.id==='hand_night'?'active':''}" onclick="startCourse('hand_night')">🌙 寝る前1分<small>癒し＋ひら流し</small></button>
     </div>`;
 
     html += `<div class="panel-row"><div class="chip-group">` +
       hFilters.map(([k,v]) => `<button class="chip ${S.handFilter===k?'on':''}" onclick="setHandFilter('${k}')">${v}</button>`).join("") +
       `</div><button class="action-btn" onclick="startBreathTimer()">🌿 30秒呼吸</button></div>`;
-    html += `<div class="tsubo-list">` +
-      hList.map(t => `<button class="tsubo-pill ${t.id===sel.id?'active':''} ${t.basic?'':'ext'}" onclick="pickHandTsubo('${t.id}')">${t.name.split("（")[0]}${t.basic?'':'+'}</button>`).join("") +
-      `</div>`;
-    html += `
-      <div class="card">
-        <h3><span>${sel.side==='palm'?'🖐️':'🤚'} ${sel.name}${sel.basic ? '' : '<span class="tag-plus">アプリ＋α</span>'}</span><span style="font-size:10px;color:var(--mint)">${sel.side==='palm'?'手のひら側':'手の甲側'}</span></h3>
-        <p><b>場所：</b>${sel.place}<br><b>押し方：</b>${sel.press}</p>
-        <div class="sub">🌿 ${sel.note}</div>
-      </div>
-      <div class="disclaimer">※通勤中やデスクワークの合間にも使える付録モードです（手のひら・手の甲・全19ツボを切り替えてご使用ください）。</div>
-    `;
+
+    if (activeHandRoute) {
+      html += `<div class="card"><h3><span style="color:${activeHandRoute.color}">〰️ ${activeHandRoute.name}</span><span style="font-size:10px;color:var(--mint)">コース進行中</span></h3><p>${activeHandRoute.tip}</p></div>`;
+    } else if (S.layer !== "routes") {
+      html += `<div class="tsubo-list">` +
+        hList.map(t => `<button class="tsubo-pill ${t.id===sel.id?'active':''} ${t.basic?'':'ext'}" onclick="pickHandTsubo('${t.id}')">${t.name.split("（")[0]}${t.basic?'':'+'}</button>`).join("") +
+        `</div>`;
+      html += `
+        <div class="card">
+          <h3><span>${sel.side==='palm'?'🖐️':'🤚'} ${sel.name}${sel.basic ? '' : '<span class="tag-plus">アプリ＋α</span>'}</span><span style="font-size:10px;color:var(--mint)">${sel.side==='palm'?'手のひら側':'手の甲側'}</span></h3>
+          <p><b>場所：</b>${sel.place}<br><b>押し方：</b>${sel.press}</p>
+          <div class="sub">🌿 ${sel.note}</div>
+        </div>`;
+    } else {
+      const hrts = getFilteredHandRoutes();
+      html += hrts.map(r => `<div class="card"><h3><span style="color:${r.color}">〰️ ${r.name}</span><span style="font-size:10px;color:var(--sub)">${r.side==='palm'?'手のひら':r.side==='back'?'手の甲':'両面OK'}</span></h3><p>${r.tip}</p></div>`).join("");
+    }
+    html += `<div class="disclaimer">※ハンドクリームをなじませて行うと、摩擦を防ぎながら心地よく流せます（ツボ＋流す矢印は画面下で切替可能）。</div>`;
   }
   panel.innerHTML = html;
 }
