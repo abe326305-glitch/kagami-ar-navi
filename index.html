@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>鏡AR 顔マッサージ＆顔ツボ＋いい顔ナビ｜v2.3</title>
+<title>顔ツボ＆手ツボ 鏡ARナビ｜v2.3</title>
 <style>
   :root {
     --bg: #070d1a;
@@ -294,7 +294,7 @@
 <div class="app">
   <header>
     <div class="head-top">
-      <div class="brand">🪞 鏡AR 顔マッサージ＆顔ツボ <span class="badge-ver">v2.3</span></div>
+      <div class="brand">🪞 顔ツボ＆手ツボ 鏡ARナビ <span class="badge-ver">v2.3</span></div>
       <div class="head-tools">
         <button id="btnVoice" class="mini-btn" title="音声ガイドON/OFF">🔇 音声</button>
         <button id="btnLog" class="mini-btn">📅 記録</button>
@@ -310,7 +310,7 @@
   <nav class="tabs">
     <button class="tab-btn active" data-mode="facetsubo">💆 顔マッサージ<small>12ツボ＋自動3分</small></button>
     <button class="tab-btn" data-mode="kanso">✨ いい顔診断<small>前後比較・カード</small></button>
-    <button class="tab-btn" data-mode="handtsubo">🖐️ 付録ハンド<small>19ツボ＋流し＋コース</small></button>
+    <button class="tab-btn" data-mode="handtsubo">🖐️ 手ツボ<small>19ツボ＋流し＋コース</small></button>
   </nav>
 
   <main class="stage">
@@ -333,7 +333,7 @@
 
     <div id="startOverlay" class="start-overlay">
       <div class="mirror-icon">🪞</div>
-      <h2>スマホをかざすだけでできる！<br>鏡AR 顔マッサージ＆顔ツボ v2.3</h2>
+      <h2>スマホをかざすだけ！<br>顔ツボ＆手ツボ 鏡ARナビ v2.3</h2>
       <p>顔ツボ12種・流す光の矢印・朝昼夜の自動3分コース（音声ガイド付き）・いい顔前後比較・手のツボ19種＆ハンドマッサージ流しをスマホ内だけで体験できます。</p>
       <button id="btnStartCam" class="btn-primary">📷 カメラを起動して鏡ARを試す</button>
       <button id="btnStartDemo" class="btn-secondary">カメラなしでデモ体験する</button>
@@ -388,10 +388,10 @@
 
 <script>
 /* =====================================================================
-   鏡AR 顔マッサージ＆顔ツボ＋いい顔ナビ v2.0
+   顔ツボ＆手ツボ 鏡ARナビ v2.3
    - 第1タブ: 顔ツボ12種（基本7＋拡張5）＋ 流す光の矢印 ＋ 朝昼夜自動コース（音声ガイド）
    - 第2タブ: いい顔バランス診断 ＋ ビフォー・アフター比較 ＋ 診断カード保存 ＋ AI相談プロンプト
-   - 第3タブ: 付録 ハンドツボ11種（基本4＋手のひら/手の甲切替）
+   - 第3タブ: 手ツボAR 19種（基本4＋手のひら/手の甲切替）＋ 流し4ルート ＋ 自動コース
    - 共通: 毎晩3分いい顔カレンダー（localStorage端末内完結）
    ===================================================================== */
 
@@ -1630,7 +1630,7 @@ function openCardModal() {
   // フッター
   g.textAlign = "center";
   g.fillStyle = "#94a3b8"; g.font = "500 20px 'BIZ UDPGothic', sans-serif";
-  g.fillText("『スマホをかざすだけでできる！鏡AR 顔マッサージ＆顔ツボ＋いい顔入門』", 450, 1018);
+  g.fillText("『スマホをかざすだけ！大人の顔ツボ＆手ツボ 鏡ARナビ』", 450, 1018);
   g.fillStyle = "#5eead4"; g.font = "500 18px 'BIZ UDPGothic', sans-serif";
   g.fillText("🔒 端末内のみで計測・顔写真は一切保存されません", 450, 1054);
 

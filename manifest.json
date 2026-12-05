@@ -1,8 +1,8 @@
 {
   "id": "/kagami-ar-navi/",
-  "name": "鏡AR 顔マッサージ＆顔ツボ＋いい顔ナビ｜読者特典アプリ",
-  "short_name": "鏡AR 顔ケア",
-  "description": "スマホをかざすだけで自分の顔にツボと流す矢印が光る、顔マッサージ＆顔ツボ＋人相バランス診断＆手のツボARアプリ",
+  "name": "顔ツボ＆手ツボ 鏡ARナビ｜読者特典アプリ",
+  "short_name": "鏡ARナビ",
+  "description": "スマホをかざすだけで自分の顔と手にツボと流す矢印が光る、顔ツボ＆手ツボ＋観相バランス診断 鏡ARナビアプリ",
   "start_url": "/kagami-ar-navi/",
   "scope": "/kagami-ar-navi/",
   "display": "standalone",
